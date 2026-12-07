@@ -1,6 +1,6 @@
 {
   "name": "dev-kit",
-  "version": "0.23.1",
+  "version": "0.24.0",
   "description": "A Human + AI teaming development workflow: ship (idea to reviewed PR), land, review-pr, generate-docs, handle-task-tracking, open-work, cleanup-locally, doctor, pre-public-hardening, dry-dock-overhaul, template-reconcile, and fleet-ship.",
   "author": {
     "name": "Tyler Nivin"
