@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: © 2026 Tyler Nivin
 SPDX-License-Identifier: MIT
 -->
 
-# Contributing to nivintw-claude-skills
+# Contributing to nivintw-ai-plugins
 
 Thanks for contributing!
 

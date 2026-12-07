@@ -209,15 +209,15 @@ have to re-learn its shape.
 ### Worked example — a populated ledger
 
 ```markdown
-`nivintw/nivintw-claude-skills` — 9 open · 2 ready · 2 in progress · 1 untriaged
+`nivintw/nivintw-ai-plugins` — 9 open · 2 ready · 2 in progress · 1 untriaged
 
 ## Resume in progress
 **Yours to resume:**
 
 | Issue | Status | Updated |
 |-------|--------|---------|
-| [#31](https://github.com/nivintw/nivintw-claude-skills/issues/31) — ship: Ollama shell-out mechanic | in-progress | 3d ago |
-| [#30](https://github.com/nivintw/nivintw-claude-skills/issues/30) — address review feedback on docs reconciler | in-review | 6d ago |
+| [#31](https://github.com/nivintw/nivintw-ai-plugins/issues/31) — ship: Ollama shell-out mechanic | in-progress | 3d ago |
+| [#30](https://github.com/nivintw/nivintw-ai-plugins/issues/30) — address review feedback on docs reconciler | in-review | 6d ago |
 
 Branch `feat/ollama-shellout` is checked out — resume it before starting anything new.
 
@@ -225,17 +225,17 @@ Branch `feat/ollama-shellout` is checked out — resume it before starting anyth
 
 | Issue | Assignee | Status | Updated |
 |-------|----------|--------|---------|
-| [#28](https://github.com/nivintw/nivintw-claude-skills/issues/28) — docs: per-plugin changelogs | @alex | in-progress | 21d ago ⚠️ stale |
+| [#28](https://github.com/nivintw/nivintw-ai-plugins/issues/28) — docs: per-plugin changelogs | @alex | in-progress | 21d ago ⚠️ stale |
 
 ## Start next
 
 | # | Issue | Pri | Assignee | Updated |
 |---|-------|-----|----------|---------|
-| 1 | [#23](https://github.com/nivintw/nivintw-claude-skills/issues/23) — repo-agnostic docs sites | high | — | 2d ago |
-| 2 | [#19](https://github.com/nivintw/nivintw-claude-skills/issues/19) — worktree-guard: detached HEAD | med | — | 14d ago |
+| 1 | [#23](https://github.com/nivintw/nivintw-ai-plugins/issues/23) — repo-agnostic docs sites | high | — | 2d ago |
+| 2 | [#19](https://github.com/nivintw/nivintw-ai-plugins/issues/19) — worktree-guard: detached HEAD | med | — | 14d ago |
 
-**[#23](https://github.com/nivintw/nivintw-claude-skills/issues/23)** — only high-priority ready item, and it unblocks [nivintw/copier-everything#54](https://github.com/nivintw/copier-everything/issues/54).
-**[#19](https://github.com/nivintw/nivintw-claude-skills/issues/19)** — quick win; clears the path for the guard refactor.
+**[#23](https://github.com/nivintw/nivintw-ai-plugins/issues/23)** — only high-priority ready item, and it unblocks [nivintw/copier-everything#54](https://github.com/nivintw/copier-everything/issues/54).
+**[#19](https://github.com/nivintw/nivintw-ai-plugins/issues/19)** — quick win; clears the path for the guard refactor.
 
 ## Needs attention
 **Untriaged:** 1 — needs `/dev-kit:handle-task-tracking`.
@@ -244,24 +244,24 @@ Branch `feat/ollama-shellout` is checked out — resume it before starting anyth
 
 | Issue | Pri | Blocked by | Updated |
 |-------|-----|------------|---------|
-| [#26](https://github.com/nivintw/nivintw-claude-skills/issues/26) — wire release-App credentials | high | [#25](https://github.com/nivintw/nivintw-claude-skills/issues/25) (open) | 5d ago |
+| [#26](https://github.com/nivintw/nivintw-ai-plugins/issues/26) — wire release-App credentials | high | [#25](https://github.com/nivintw/nivintw-ai-plugins/issues/25) (open) | 5d ago |
 
 **Done-but-open:**
 
 | Issue | Merged PR | Updated |
 |-------|-----------|---------|
-| [#22](https://github.com/nivintw/nivintw-claude-skills/issues/22) — add open-work skill | [#33](https://github.com/nivintw/nivintw-claude-skills/pull/33) (merged) | 1d ago |
+| [#22](https://github.com/nivintw/nivintw-ai-plugins/issues/22) — add open-work skill | [#33](https://github.com/nivintw/nivintw-ai-plugins/pull/33) (merged) | 1d ago |
 
 Close it via `/dev-kit:handle-task-tracking` and clear its stale `status:in-*` label.
 
 ## Next action
-Resume **[#31](https://github.com/nivintw/nivintw-claude-skills/issues/31)** — check out `feat/ollama-shellout` and keep going. (`/dev-kit:ship` starts fresh work; it won't resume an in-flight branch.)
+Resume **[#31](https://github.com/nivintw/nivintw-ai-plugins/issues/31)** — check out `feat/ollama-shellout` and keep going. (`/dev-kit:ship` starts fresh work; it won't resume an in-flight branch.)
 ```
 
 ### Worked example — an empty ledger
 
 ```markdown
-`nivintw/nivintw-claude-skills` — 0 open · 0 ready · 0 in progress · 0 untriaged
+`nivintw/nivintw-ai-plugins` — 0 open · 0 ready · 0 in progress · 0 untriaged
 
 ## Resume in progress
 Nothing in flight — no in-progress or in-review issues, no open PRs.

@@ -1,5 +1,5 @@
 name: 🐛 Bug report
-description: Report a problem with nivintw-claude-skills
+description: Report a problem with nivintw-ai-plugins
 labels: [bug]
 body:
   - type: textarea

@@ -8,11 +8,11 @@
 # skill, not here. theme.features, markdown_extensions, edit_uri, and overrides/404.html
 # below now match the fleet-general baseline — this repo proved them out first and they've
 # since been folded upstream (nivintw/copier-everything#178).
-site_name: "nivintw-claude-skills"
+site_name: "nivintw-ai-plugins"
 site_description: "Tyler Nivin's Claude Code plugin marketplace."
-site_url: "https://nivintw.github.io/nivintw-claude-skills/"
-repo_url: "https://github.com/nivintw/nivintw-claude-skills"
-repo_name: "nivintw/nivintw-claude-skills"
+site_url: "https://nivintw.github.io/nivintw-ai-plugins/"
+repo_url: "https://github.com/nivintw/nivintw-ai-plugins"
+repo_name: "nivintw/nivintw-ai-plugins"
 edit_uri: "edit/main/docs/"
 
 theme:
@@ -155,7 +155,7 @@ markdown_extensions:
       repo_url_shortener: true
       repo_url_shorthand: true
       user: "nivintw"
-      repo: "nivintw-claude-skills"
+      repo: "nivintw-ai-plugins"
 
 # MkDocs' own nav/link/anchor validation (1.5+) — declared explicitly rather than relying on
 # its undocumented defaults, so `mkdocs build --strict` (generate-docs's SKILL.md Stage 4) is

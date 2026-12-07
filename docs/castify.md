@@ -1,7 +1,7 @@
 # castify
 
 <span data-version="castify"></span> · documentation · asciinema · tmux · fzf ·
-[source ↗](https://github.com/nivintw/nivintw-claude-skills/tree/main/plugins/castify)
+[source ↗](https://github.com/nivintw/nivintw-ai-plugins/tree/main/plugins/castify)
 
 asciinema records a session you perform by hand. castify lets you **script** it — every
 keystroke and pause in a file — so a cast is **reproducible** (re-record after a UI change),

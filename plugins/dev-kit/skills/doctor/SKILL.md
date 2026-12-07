@@ -43,7 +43,7 @@ thing no script can see for you, and the one most likely to be silently stale.
 **Step 2 — run the helper for newest-cached vs latest-released:**
 
 ```bash
-# defaults to the nivintw-claude-skills marketplace
+# defaults to the nivintw-ai-plugins marketplace
 "${CLAUDE_PLUGIN_ROOT}/skills/doctor/scripts/plugin-doctor.sh"
 # or target another marketplace / repo explicitly
 "${CLAUDE_PLUGIN_ROOT}/skills/doctor/scripts/plugin-doctor.sh" <marketplace> <owner/repo>

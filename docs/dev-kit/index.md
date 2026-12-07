@@ -6,7 +6,7 @@ title: dev-kit
 
 <span data-version="dev-kit"></span> · workflow · pull-request · code-review · security-review ·
 issues · worktrees ·
-[source ↗](https://github.com/nivintw/nivintw-claude-skills/tree/main/plugins/dev-kit)
+[source ↗](https://github.com/nivintw/nivintw-ai-plugins/tree/main/plugins/dev-kit)
 
 A human + AI development workflow. Take a change from idea to a reviewed pull request —
 planned, isolated, implemented with tiered subagent delegation, simplified, documented, and
@@ -113,6 +113,6 @@ Eleven commands — each gets its own page.
 ## Install
 
 ```text
-/plugin marketplace add nivintw/nivintw-claude-skills
-/plugin install dev-kit@nivintw-claude-skills
+/plugin marketplace add nivintw/nivintw-ai-plugins
+/plugin install dev-kit@nivintw-ai-plugins
 ```

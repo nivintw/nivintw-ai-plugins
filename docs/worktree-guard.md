@@ -1,7 +1,7 @@
 # worktree-guard
 
 <span data-version="worktree-guard"></span> · workflow · hook · git · worktree ·
-[source ↗](https://github.com/nivintw/nivintw-claude-skills/tree/main/plugins/worktree-guard)
+[source ↗](https://github.com/nivintw/nivintw-ai-plugins/tree/main/plugins/worktree-guard)
 
 Git worktrees have a classic footgun: you're working in `.claude/worktrees/feat-x/`, but a
 stray path edits the **main checkout's** copy of the file instead of the worktree's — either
@@ -42,8 +42,8 @@ No commands to learn — install it and it just watches.
 
 ```text
 # add the marketplace, then install the guard
-/plugin marketplace add nivintw/nivintw-claude-skills
-/plugin install worktree-guard@nivintw-claude-skills
+/plugin marketplace add nivintw/nivintw-ai-plugins
+/plugin install worktree-guard@nivintw-ai-plugins
 ```
 
 The plugin ships one `PreToolUse` hook (matcher `Write|Edit|MultiEdit`, 10-second timeout);

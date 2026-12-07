@@ -8,7 +8,7 @@ SPDX-License-Identifier: MIT
 ## Reporting a vulnerability
 
 Please report security vulnerabilities **privately** via
-[GitHub Security Advisories](https://github.com/nivintw/nivintw-claude-skills/security/advisories/new)
+[GitHub Security Advisories](https://github.com/nivintw/nivintw-ai-plugins/security/advisories/new)
 — do not open a public issue. If you can't use that, email <tyler@nivin.tech>.
 
 We'll acknowledge your report as quickly as we can and keep you posted on the fix.

@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: © 2026 Tyler Nivin
 SPDX-License-Identifier: MIT
 -->
 
-# Agent instructions — nivintw-claude-skills
+# Agent instructions — nivintw-ai-plugins
 
 Tyler Nivin's Claude Code plugin marketplace.
 

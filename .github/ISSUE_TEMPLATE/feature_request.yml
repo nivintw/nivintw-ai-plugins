@@ -1,5 +1,5 @@
 name: ✨ Feature request
-description: Suggest an idea for nivintw-claude-skills
+description: Suggest an idea for nivintw-ai-plugins
 labels: [enhancement]
 body:
   - type: textarea
