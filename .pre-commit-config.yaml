@@ -202,5 +202,5 @@ repos:
         entry: python3 scripts/check_plugin_release_wiring.py
         language: system
         # Re-check whenever a plugin manifest or the release-please wiring changes.
-        files: '^(plugins/.*/\.claude-plugin/plugin\.json|\.config/release-please-config\.json|\.config/\.release-please-manifest\.json)$'
+        files: '^(plugins/.*/\.(claude|antigravity)-plugin/plugin\.json|\.config/release-please-config\.json|\.config/\.release-please-manifest\.json)$'
         pass_filenames: false

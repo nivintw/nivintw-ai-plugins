@@ -5,7 +5,8 @@ SPDX-License-Identifier: MIT
 
 # nivintw-ai-plugins
 
-Tyler Nivin's [Claude Code](https://claude.com/claude-code) plugin marketplace. Full docs:
+Tyler Nivin's AI coding agent plugins for [Claude Code](https://claude.com/claude-code) and
+Antigravity (`agy`). Full docs:
 [nivintw.github.io/nivintw-ai-plugins](https://nivintw.github.io/nivintw-ai-plugins/).
 
 ## Plugins
@@ -62,7 +63,7 @@ are occasional or standalone checks; see the
 [full dev-kit docs](https://nivintw.github.io/nivintw-ai-plugins/dev-kit/) for
 all eleven.
 
-### `worktree-guard`
+### `worktree-guard` *(Claude Code only)*
 
 **A safety net for git-worktree work.** A single `PreToolUse` hook that catches the classic
 footgun: when your session is inside a `.claude/worktrees/<name>/` worktree, it blocks a
@@ -75,6 +76,8 @@ elsewhere. A natural companion to `/dev-kit:ship`, which works inside worktrees 
 run state, kept in the worktree's own git dir, the guard knows to allow).
 
 ## Install
+
+### Claude Code
 
 ```text
 /plugin marketplace add nivintw/nivintw-ai-plugins
@@ -89,8 +92,24 @@ Or from a local clone:
 /plugin marketplace add ~/workspace/nivintw-ai-plugins
 ```
 
-Then just ask Claude Code to record a terminal cast of a command — the skill
-activates on its own.
+### Antigravity (`agy`)
+
+Clone the repo and register its `plugins/` directory in `~/.gemini/config/plugins.json`
+(excluding Claude-only `worktree-guard`) for zero-copy live updates:
+
+```json
+{
+  "entries": [
+    {
+      "path": "~/workspace/nivintw-ai-plugins/plugins",
+      "exclude": ["worktree-guard"]
+    }
+  ]
+}
+```
+
+Then just ask your agent to record a terminal cast of a command — the skill activates on its
+own.
 
 ## Use castify directly (no Claude Code)
 

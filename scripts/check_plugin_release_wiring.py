@@ -51,22 +51,30 @@ def main() -> int:
     config = _load_json(CONFIG)
     manifest = _load_json(MANIFEST)
 
-    # Source of truth: plugins that actually exist on disk (have a plugin.json).
-    disk: dict[str, str] = {}
-    for plugin_json in sorted(PLUGINS_DIR.glob("*/.claude-plugin/plugin.json")):
-        rel = plugin_json.parent.parent.relative_to(REPO_ROOT).as_posix()  # plugins/<name>
-        data = _load_json(plugin_json)
-        version = data.get("version")
-        if not isinstance(version, str) or not version:
-            sys.exit(
-                f"error: {plugin_json.relative_to(REPO_ROOT)}: 'version' must be a non-empty string"
-            )
-        disk[rel] = version
+    # Source of truth: plugins that actually exist on disk (have a .claude-plugin/plugin.json
+    # and/or .antigravity-plugin/plugin.json). Each present manifest must carry a valid version
+    # that matches the release-please manifest and has a corresponding extra-files entry so
+    # release-please bumps every harness manifest together.
+    manifest_specs = (
+        ".claude-plugin/plugin.json",
+        ".antigravity-plugin/plugin.json",
+    )
+    disk_manifests: dict[str, dict[str, str]] = {}
+    for rel_manifest in manifest_specs:
+        for plugin_json in sorted(PLUGINS_DIR.glob(f"*/{rel_manifest}")):
+            rel = plugin_json.parent.parent.relative_to(REPO_ROOT).as_posix()  # plugins/<name>
+            data = _load_json(plugin_json)
+            version = data.get("version")
+            if not isinstance(version, str) or not version:
+                sys.exit(
+                    f"error: {plugin_json.relative_to(REPO_ROOT)}: 'version' must be a non-empty string"
+                )
+            disk_manifests.setdefault(rel, {})[rel_manifest] = version
 
     packages = config.get("packages", {})
     config_paths = set(packages)
     manifest_paths = set(manifest)
-    disk_paths = set(disk)
+    disk_paths = set(disk_manifests)
 
     problems: list[str] = []
 
@@ -79,31 +87,32 @@ def main() -> int:
     for paths, reason in membership_checks:
         problems.extend(f"{path}: {reason}" for path in sorted(paths))
 
-    # Version agreement: plugin.json must match the manifest version of record.
+    # Version agreement: every harness plugin.json must match the manifest version of record.
     for path in sorted(disk_paths & manifest_paths):
-        if disk[path] != manifest[path]:
-            problems.append(
-                f"{path}: version drift — plugin.json={disk[path]} "
-                f"but .config/.release-please-manifest.json={manifest[path]}"
-            )
+        for rel_manifest, version in sorted(disk_manifests[path].items()):
+            if version != manifest[path]:
+                problems.append(
+                    f"{path}: version drift — {rel_manifest}={version} "
+                    f"but .config/.release-please-manifest.json={manifest[path]}"
+                )
 
-    # The wiring that actually bumps plugin.json: each package must carry the extra-files
-    # entry pointing release-please at .claude-plugin/plugin.json $.version. A package
-    # registered without it bumps the manifest + tag while silently never touching
-    # plugin.json — reintroducing the very drift this gate exists to prevent.
+    # The wiring that actually bumps plugin.json: each package must carry an extra-files entry
+    # pointing release-please at every harness plugin.json $.version present on disk. A package
+    # registered without it bumps the manifest + tag while silently never touching that manifest.
     for path in sorted(config_paths & disk_paths):
         extra_files = packages[path].get("extra-files", [])
-        if not any(
-            isinstance(entry, dict)
-            and entry.get("type") == "json"
-            and entry.get("path") == ".claude-plugin/plugin.json"
-            and entry.get("jsonpath") == "$.version"
-            for entry in extra_files
-        ):
-            problems.append(
-                f"{path}: .config/release-please-config.json package is missing the extra-files entry "
-                "{type:json, path:.claude-plugin/plugin.json, jsonpath:$.version} that bumps plugin.json"
-            )
+        for rel_manifest in sorted(disk_manifests[path]):
+            if not any(
+                isinstance(entry, dict)
+                and entry.get("type") == "json"
+                and entry.get("path") == rel_manifest
+                and entry.get("jsonpath") == "$.version"
+                for entry in extra_files
+            ):
+                problems.append(
+                    f"{path}: .config/release-please-config.json package is missing the extra-files entry "
+                    f"{{type:json, path:{rel_manifest}, jsonpath:$.version}} that bumps {rel_manifest}"
+                )
 
     if problems:
         print("Plugin release wiring is inconsistent:", file=sys.stderr)

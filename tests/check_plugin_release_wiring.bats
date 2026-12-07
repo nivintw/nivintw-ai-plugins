@@ -186,6 +186,70 @@ EOF
   [[ "$output" == *"is not valid JSON"* ]]
 }
 
+@test "passes when a dual-harness plugin wires both claude and antigravity manifests" {
+  good_repo
+  mkdir -p "$SANDBOX/plugins/castify/.antigravity-plugin"
+  printf '{ "name": "castify", "version": "0.2.0" }\n' \
+    >"$SANDBOX/plugins/castify/.antigravity-plugin/plugin.json"
+  cat >"$SANDBOX/.config/release-please-config.json" <<'EOF'
+{
+  "packages": {
+    "plugins/castify": {
+      "release-type": "simple", "component": "castify",
+      "extra-files": [
+        { "type": "json", "path": ".claude-plugin/plugin.json", "jsonpath": "$.version" },
+        { "type": "json", "path": ".antigravity-plugin/plugin.json", "jsonpath": "$.version" }
+      ]
+    },
+    "plugins/dev-kit": {
+      "release-type": "simple", "component": "dev-kit",
+      "extra-files": [ { "type": "json", "path": ".claude-plugin/plugin.json", "jsonpath": "$.version" } ]
+    }
+  }
+}
+EOF
+  run python3 "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"2 plugin(s) consistently wired"* ]]
+}
+
+@test "fails on version drift in .antigravity-plugin/plugin.json" {
+  good_repo
+  mkdir -p "$SANDBOX/plugins/castify/.antigravity-plugin"
+  printf '{ "name": "castify", "version": "9.9.9" }\n' \
+    >"$SANDBOX/plugins/castify/.antigravity-plugin/plugin.json"
+  cat >"$SANDBOX/.config/release-please-config.json" <<'EOF'
+{
+  "packages": {
+    "plugins/castify": {
+      "release-type": "simple", "component": "castify",
+      "extra-files": [
+        { "type": "json", "path": ".claude-plugin/plugin.json", "jsonpath": "$.version" },
+        { "type": "json", "path": ".antigravity-plugin/plugin.json", "jsonpath": "$.version" }
+      ]
+    },
+    "plugins/dev-kit": {
+      "release-type": "simple", "component": "dev-kit",
+      "extra-files": [ { "type": "json", "path": ".claude-plugin/plugin.json", "jsonpath": "$.version" } ]
+    }
+  }
+}
+EOF
+  run python3 "$SCRIPT"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"plugins/castify: version drift — .antigravity-plugin/plugin.json=9.9.9"* ]]
+}
+
+@test "fails when .antigravity-plugin/plugin.json lacks its extra-files entry" {
+  good_repo
+  mkdir -p "$SANDBOX/plugins/castify/.antigravity-plugin"
+  printf '{ "name": "castify", "version": "0.2.0" }\n' \
+    >"$SANDBOX/plugins/castify/.antigravity-plugin/plugin.json"
+  run python3 "$SCRIPT"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"path:.antigravity-plugin/plugin.json"* ]]
+}
+
 @test "the real repository is consistently wired" {
   run python3 "$BATS_TEST_DIRNAME/../scripts/check_plugin_release_wiring.py"
   [ "$status" -eq 0 ]

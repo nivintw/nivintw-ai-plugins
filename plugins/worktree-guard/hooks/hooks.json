@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ${CLAUDE_PLUGIN_ROOT}/hooks/block-write-outside-worktree.py",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/block-write-outside-worktree.py\"",
             "timeout": 10
           }
         ]
