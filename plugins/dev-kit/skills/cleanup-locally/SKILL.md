@@ -7,25 +7,27 @@ description: >-
   (stashing dirty work, rebasing unpushed commits forward, never clobbering), removes merged
   worktrees under .claude/worktrees/, and deletes local branches whose commits are already in
   the default branch — including squash merges. Conservative: anything unmerged, dirty, or
-  checked out is kept and reported. /dev-kit:ship calls it at a run's start and after a merge.
+  checked out is kept and reported. The `ship` skill calls it at a run's start and after a merge.
 ---
 
 # cleanup-locally
 
 Reconcile the local clone with the remote after work merges: prune merged branches and
 worktrees, and bring the default branch up to date — **without ever destroying unmerged
-work**. This is the safe, repeatable "tidy up" that runs at the start of `/dev-kit:ship`
+work**. This is the safe, repeatable "tidy up" that runs at the start of `ship`
 and again once a PR is merged.
 
 ## The script
 
-`scripts/cleanup-locally.sh` does the whole job in one pass. Run it from inside the repo
-(it assumes the remote is named `origin`):
+[`scripts/cleanup-locally.sh`](scripts/cleanup-locally.sh) does the whole job in one pass.
+Run it from inside the repo (it assumes the remote is named `origin`), resolving
+`<path-to-this-skill>` to `${CLAUDE_PLUGIN_ROOT}/skills/cleanup-locally` on Claude Code or
+the directory containing this `SKILL.md` on Antigravity:
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/skills/cleanup-locally/scripts/cleanup-locally.sh"                   # do it
-"${CLAUDE_PLUGIN_ROOT}/skills/cleanup-locally/scripts/cleanup-locally.sh" -n                # dry run
-"${CLAUDE_PLUGIN_ROOT}/skills/cleanup-locally/scripts/cleanup-locally.sh" --prune-remote    # also delete merged remote branches
+"<path-to-this-skill>/scripts/cleanup-locally.sh"                   # do it
+"<path-to-this-skill>/scripts/cleanup-locally.sh" -n                # dry run
+"<path-to-this-skill>/scripts/cleanup-locally.sh" --prune-remote    # also delete merged remote branches
 ```
 
 `-n`/`--dry-run` prints exactly what *would* change without performing any cleanup — it

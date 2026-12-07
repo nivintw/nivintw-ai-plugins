@@ -11,12 +11,25 @@ description: >-
 
 # doctor
 
-A health check for the installed Claude Code plugins from this marketplace. Two jobs:
-**catch version drift** (the loaded/cached skill is older than what's released) and
-**inventory** what's installed. It reads the local plugin cache and the repo's release tags;
-it never mutates anything.
+A health check for the installed plugins from this collection (Claude Code and Antigravity).
+Two jobs: **catch version drift** (the loaded/cached skill is older than what's released) and
+**inventory** what's installed. It reads local plugin state and the repo's release tags; it
+never mutates anything.
 
-## Check for version drift
+## Antigravity (`agy`) check
+
+When running in **Antigravity**:
+
+1. Run `agy plugin list --json` (and inspect `~/.gemini/config/plugins.json` if present).
+2. If plugins are loaded directly from a local git clone via `plugins.json`, there is no
+   separate stale cache — check `git status` and `git rev-list --left-right --count HEAD...@{u}`
+   on that clone instead, and compare each plugin's `.antigravity-plugin/plugin.json` version
+   against the repo's latest `<plugin>-v<version>` release tags.
+3. For installed (copied) plugins, compare the installed manifest version against the repo's
+   latest `<plugin>-v<version>` tags and inventory skills from each plugin's `skills/*/SKILL.md`
+   and hooks from root `hooks.json`.
+
+## Claude Code check (version drift)
 
 The trap this exists to catch: a skill runs from an **old cached version** even though a newer
 one is released and autoupdate is on — so a fix you shipped isn't the code that ran. Three
@@ -44,10 +57,12 @@ thing no script can see for you, and the one most likely to be silently stale.
 
 ```bash
 # defaults to the nivintw-ai-plugins marketplace
-"${CLAUDE_PLUGIN_ROOT}/skills/doctor/scripts/plugin-doctor.sh"
+"<path-to-this-skill>/scripts/plugin-doctor.sh"
 # or target another marketplace / repo explicitly
-"${CLAUDE_PLUGIN_ROOT}/skills/doctor/scripts/plugin-doctor.sh" <marketplace> <owner/repo>
+"<path-to-this-skill>/scripts/plugin-doctor.sh" <marketplace> <owner/repo>
 ```
+
+(On Claude Code, `<path-to-this-skill>` is `"${CLAUDE_PLUGIN_ROOT}/skills/doctor"`.)
 
 It prints a `PLUGIN / INSTALLED / LATEST / STATUS` table and a summary line (always exiting 0 —
 drift is reported in the output, not the exit code), noting how many versions are cached; a
@@ -99,8 +114,8 @@ a veto: a `deny` permission decision, a `block` decision, or a deliberate `exit 
 `SessionStart`/`SessionEnd`, `Notification`, `PreCompact`) can only annotate, inject, or log,
 and a decision-capable event whose script never vetoes just observes. A decision-capable hook
 whose script can't be located to confirm is reported `blocking?` — the event gives it the
-power, we just couldn't verify use. (Classification needs `jq`, which ships with Claude Code;
-without it the section notes that it was skipped.)
+power, we just couldn't verify use. (Classification needs `jq`; without it the section notes
+that it was skipped.)
 
 ## Tooling
 

@@ -7,8 +7,7 @@ drift out of sync between the two call sites.
 
 ## Standing watcher-safety rules
 
-These are generic Claude Code harness rules — they hold for *any* `waiting:*` park, not just
-ship's.
+These are generic harness rules — they hold for *any* `waiting:*` park, not just ship's.
 
 1. **Silence ≠ success.** A watcher that greps only for the success marker stays silent through
    a crash, a cancellation, or a timeout — and a silent watcher reads as "still running,"
@@ -33,13 +32,13 @@ was "a watch," but the wrong kind.)
 
 | Waiting on | Correct primitive | Why |
 |---|---|---|
-| A single job reaching a terminal state (CI on a head SHA; a Copilot review landing) | **Backgrounded Bash process** (`run_in_background: true`) that blocks then exits | Its exit *is* a completion event — re-invokes the session across `/compact` and idle gaps, zero agent polling. `gh pr checks --watch` for CI; `scripts/wait-for-copilot-review.sh` for the review. |
-| An indefinite/bounded *stream* of occurrences (each new matching log line) | **Monitor** off a bash source | Fires per-occurrence; the filter must still cover every terminal state (rule 1). |
-| Wall-clock / recurring / long-horizon low-frequency polling | **cron** (`CronCreate`), self-deleting once it fires | For genuinely periodic checks, not for parking on one job. |
+| A single job reaching a terminal state (CI on a head SHA; a Copilot review landing) | **Backgrounded shell process** (Claude Code: `run_in_background: true`; Antigravity: `run_command` backgrounding) that blocks then exits | Its exit *is* a completion event — re-invokes the session across compaction and idle gaps, zero agent polling. `gh pr checks --watch` for CI; `scripts/wait-for-copilot-review.sh` for the review. |
+| An indefinite/bounded *stream* of occurrences (each new matching log line) | **Streaming monitor** off a shell source | Fires per-occurrence; the filter must still cover every terminal state (rule 1). |
+| Wall-clock / recurring / long-horizon low-frequency polling | **Scheduled cron** (Claude Code: `CronCreate`; Antigravity: `schedule`), self-deleting/bounded once it fires | For genuinely periodic checks, not for parking on one job. |
 
-**Ruled out for `waiting:copilot` (and `waiting:ci`): `ScheduleWakeup`, manual re-polling of
-`get_reviews`, and a bare stop.** A timed `ScheduleWakeup` is *not* a reliable resume — it does
-not generate a completion event. Use the backgrounded process only.
+**Ruled out for `waiting:copilot` (and `waiting:ci`): timed wakeup timers (`ScheduleWakeup`),
+manual re-polling of reviews, and a bare stop.** A timed wakeup is *not* a reliable resume
+for a job — it does not observe the job's completion. Use the backgrounded process only.
 
 ## Watching CI on the head SHA
 
@@ -82,9 +81,47 @@ The Phase 8 state machine ((a)/(b)/(c)) is about *what state the review is in*. 
 ## The Copilot-review watch
 
 `scripts/wait-for-copilot-review.sh <owner/repo> <pr-number> [timeout-seconds]` is THE mechanism
-for state (b) — the review-side parallel to `gh pr checks --watch` for CI. Run it with
-`run_in_background: true`; it blocks until `copilot-pull-request-reviewer[bot]` has a review on
+for state (b) — the review-side parallel to `gh pr checks --watch` for CI. Run it as a
+backgrounded shell command (Claude Code: `run_in_background: true`; Antigravity: `run_command`
+backgrounding); it blocks until `copilot-pull-request-reviewer[bot]` has a review on
 the **current head SHA**, then exits `READY`, or exits `TIMEOUT` when the bounded window elapses
 (both terminal, both `exit(0)`, so it can never hang). Its completion re-invokes the session. On
 re-invoke, re-read live state (rule 2): `READY` → parse and triage; `TIMEOUT` → treat Copilot as
 unavailable and proceed (it's advisory; the bounded-window rule already permits landing).
+
+## Copilot convergence state machine and loop
+
+With the draft PR open, request an automated Copilot review (`request_copilot_review` via
+GitHub MCP or REST) and resolve into one of three states using two signals — whether Copilot
+is in the PR's **`requested_reviewers`** (PR-level) and whether a **review** exists *for the
+current head SHA* — not merely "did a review show up yet":
+
+- **(a) Copilot can't review this PR** — either the request to add Copilot as a reviewer is
+  **rejected** (lapsed subscription or feature disabled), *or* it is accepted but **no review
+  posts within the bounded window** (org policy, unsupported/oversized diff, bot error). Both
+  count as unavailable. Surface it plainly — *"Copilot review isn't available — check your
+  Copilot access for this repo"* — and **skip the loop**: don't poll for a review that won't
+  arrive, and don't block hand-off (or, under `land`, the merge) on it.
+- **(b) Copilot is a requested reviewer but hasn't posted on the current head yet** — the one
+  state you wait in, **bounded**: run `scripts/wait-for-copilot-review.sh` as a backgrounded
+  process and park as `waiting:copilot` only once it is running. If the window elapses with
+  no review, fall through to (a).
+- **(c) A review is present *on the current head*** — confirm the review's commit matches the
+  current head SHA (a review on an earlier push is **stale**, not convergence), parse both
+  summary body and inline comments, and proceed to triage.
+
+**Never declare "unavailable" until you've checked `requested_reviewers` *and* confirmed no
+review exists for the current head SHA with the bounded window elapsed.**
+
+### Iteration loop
+
+1. While parked in state (b), set `state` to `waiting:copilot` only once the background watch
+   is actually running; re-arm `phase-*` when it wakes you.
+2. Triage findings like any reviewer — apply real fixes, commit, and push to the same branch.
+3. **Resolve each thread once handled** — reply with how it was addressed (the commit) or why
+   it was declined, then mark the thread resolved (`resolveReviewThread`). Leaving handled
+   threads open makes the next round and human review ambiguous.
+4. **Re-request the review** so Copilot re-runs against the new head.
+5. Repeat until it **converges** (approval, or only non-actionable nits/false positives
+   remain). Bound the loop — after ~3 rounds with nothing substantive left, stop and
+   summarize the residue for the human rather than chasing nits forever.

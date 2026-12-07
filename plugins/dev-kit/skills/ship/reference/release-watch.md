@@ -42,10 +42,10 @@ Prefer **GitHub MCP reads** over `gh` for polling (same discipline as the pre-me
 watch):
 
 ```text
-# MCP — preferred
-mcp__github__get_release_by_tag  { owner, repo, tag: "<plugin>-v<version>" }
-mcp__github__get_latest_release  { owner, repo }          # cross-check
-mcp__github__list_tags           { owner, repo }           # if the release object lags
+# GitHub MCP — preferred
+get_release_by_tag  { owner, repo, tag: "<plugin>-v<version>" }
+get_latest_release  { owner, repo }          # cross-check
+list_tags           { owner, repo }          # if the release object lags
 
 # gh fallback (acceptable when MCP isn't available)
 gh release view <plugin>-v<version>
@@ -58,17 +58,19 @@ pipeline hasn't fired. A stuck pipeline (no tag after the timeout) is a signal t
 
 ## 4. The self-deleting poll cron
 
-Rather than blocking the session, set up a **harness poll cron** (CronCreate) that ticks
-every minute, checks for the expected tag, and self-deletes once it fires:
+Rather than blocking the session, set up a **harness poll schedule** (Claude Code:
+`CronCreate` / `CronDelete`; Antigravity: `schedule` with `CronExpression` + `MaxIterations`
+or `manage_task` to cancel) that ticks every minute, checks for the expected tag, and cancels
+itself once it fires:
 
-1. **Create the cron** — poll interval 1 min, prompt: check for `<tag>` via
-   `mcp__github__get_release_by_tag`; if found, report version + release notes, run step 5,
-   then self-delete (CronDelete this job's ID).
+1. **Create the schedule** — poll interval 1 min, prompt: check for `<tag>` via GitHub MCP
+   `get_release_by_tag`; if found, report version + release notes, run step 5, then cancel
+   the schedule.
 2. **On found** — extract the tag name, release URL, body (release notes), and published
    timestamp from the release object. Report them to the user in a short summary.
-3. **Self-delete** — the cron deletes itself on first success so it doesn't keep ticking
-   after the release lands. If the bounded timeout fires instead, the cron reports the
-   miss, surfaces the `main.yml` run URL for inspection, and self-deletes.
+3. **Self-cancel** — cancel the schedule on first success so it doesn't keep ticking after the
+   release lands. If the bounded timeout fires instead, report the miss, surface the
+   `main.yml` run URL for inspection, and cancel the schedule.
 
 Keep the cron prompt tight: one MCP call to check the tag, branch on found vs. not-found,
 report and self-delete vs. continue. No branching logic that can loop on error.
@@ -77,7 +79,7 @@ report and self-delete vs. continue. No branching logic that can loop on error.
 
 Once the release tag is confirmed, verify the issues the Release PR closed are actually
 closed — release-please's `Closes #N` trailer is usually reliable, but a typo'd reference
-or a manually-wired issue can slip through. Delegate to **`/dev-kit:handle-task-tracking`**
+or a manually-wired issue can slip through. Delegate to the **`handle-task-tracking`** skill
 for this check; do not reimplement it here. Clear any stale `status:in-*` labels the same
 way land's Post-merge step does.
 

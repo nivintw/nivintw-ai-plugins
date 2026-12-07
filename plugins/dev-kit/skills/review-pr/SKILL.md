@@ -3,10 +3,10 @@ name: review-pr
 description: >-
   Use when the user asks to "review this PR", "review my changes before a PR", "do a pre-merge
   review", "sanity-check this diff", or "review PR #N" / a teammate's branch. The single
-  review entry point: runs and synthesizes the review battery — /code-review, /security-review,
-  /pr-review-toolkit:review-pr, plus a context-chosen ADVERSARIAL pass — right-sized to the
-  diff, into one prioritized report instead of overlapping outputs. /dev-kit:ship calls it
-  automatically before opening its PR.
+  review entry point: runs and synthesizes the review battery — code review, security review,
+  specialized quality checks (e.g. silent-failure, type-design, test coverage), plus a
+  context-chosen ADVERSARIAL pass — right-sized to the diff, into one prioritized report
+  instead of overlapping outputs. The `ship` skill calls it automatically before opening its PR.
 ---
 
 # review-pr
@@ -22,7 +22,7 @@ findings into a single prioritized report — instead of a pile of overlapping o
 - **Mode B — a teammate's PR.** When given a PR number / branch authored by someone else.
   Goal: a high-signal review *for them*. **Do not push changes to their branch.** Post findings
   by **staging a GitHub *pending* review and deliberately not submitting it** (see *Posting
-  findings* below): Claude drafts every inline comment, and the human owns the
+  findings* below): the agent drafts every inline comment, and the human owns the
   APPROVE / REQUEST_CHANGES / COMMENT verdict by clicking Submit.
 - **Mode C — whole-repo audit.** For a first-time / never-been-reviewed repo, or when the
   user explicitly asks to review the entire codebase rather than a diff. Points the same
@@ -48,8 +48,8 @@ silently dropping it because it's older than the diff.
 
 ### Materialize a fetched PR's head into a worktree (Mode B, and Mode C on a remote PR)
 
-`gh pr diff <n>` gives you the *diff*, but the working-tree reviewers in the battery
-(`/security-review`, the `/pr-review-toolkit` suite) read the **current working tree**, not the
+`gh pr diff <n>` gives you the *diff*, but working-tree reviewers in the battery
+(security review, specialized static/code-quality suites) read the **current working tree**, not the
 diff. On a PR you only fetched, that tree is still your own branch — so those reviewers would
 read the wrong (or an empty) tree and their findings would be meaningless. Before running them,
 check the PR head out into a dedicated worktree and run the battery there:
@@ -61,44 +61,47 @@ check the PR head out into a dedicated worktree and run the battery there:
 - **Resolve `--git-common-dir` absolutely.** From inside a worktree, `git rev-parse
   --git-common-dir` can return a **relative** path; resolve it to an absolute path before using
   it to place the new worktree.
-- **Check out `PR_HEAD` into a dedicated worktree** (`git worktree add <path> "$PR_HEAD"`, under
-  `.claude/worktrees/`) and point the working-tree reviewers at that worktree, so every reviewer
-  reads the PR's actual tree. Tear the worktree down when the review is done.
+- **Check out `PR_HEAD` into a dedicated worktree** (`git worktree add <path> "$PR_HEAD"`, e.g.
+  under `.claude/worktrees/` or a temp worktree path) and point working-tree reviewers at that
+  worktree, so every reviewer reads the PR's actual tree. Tear the worktree down when the review
+  is done.
 
 Mode A already runs in the branch's own worktree, so a reviewer there never reads the wrong tree.
 
 ## The battery — default to the full set, right-sized
 
 Run these and collect their findings. Prefer running them concurrently (fan them out as
-subagents, or via `/workflows`) since they're independent; fall back to sequential.
+subagents or via workflow orchestration — e.g. Antigravity `run_workflow` or Claude Code
+`/workflows`) since they're independent; fall back to sequential.
 
-**Each reviewer's return is a hand-back, not a stopping point.** A sub-skill like
-`/security-review` returns a self-contained report that *looks* terminal — do not yield when
+**Each reviewer's return is a hand-back, not a stopping point.** A sub-pass like a security
+review returns a self-contained report that *looks* terminal — do not yield when
 it comes back. Collect its findings and move on to the next pass, then to synthesis. The
 review isn't done until you've merged every pass into the one report below (and, in Mode A
-under `/dev-kit:ship`, continued into the gate and PR phases).
+under `ship`, continued into the gate and PR phases).
 
 **Right-size, and degrade gracefully.** Scale to what the diff *touches*, not its size:
 docs-, prose-, or comment-only changes and cosmetic config skip the security and adversarial
 passes, but any security-sensitive surface (auth, input, secrets, network, deserialization,
-file/path, permissions) or non-trivial code change keeps `/security-review` — a one-line
+file/path, permissions) or non-trivial code change keeps the **security review** — a one-line
 change isn't automatically safe. Say which passes are being skipped and why. And
-if an orchestrated skill isn't installed or is denied (e.g. `/security-review`,
-`/pr-review-toolkit:review-pr`), note that the coverage is missing and continue with the
-rest rather than failing the whole review. Conversely, **reach for any other relevant skill
-or agent the environment offers** — including ones not listed here and ones added after this
-was written (e.g. a specialized reviewer that fits the kind of change at hand); survey what's
-installed rather than treating this list as exhaustive.
+if an installed specialist skill isn't available or is denied (e.g. `/security-review`,
+`/pr-review-toolkit:review-pr`), run that pass directly via a dedicated read-only subagent
+(or note missing coverage if impossible) rather than failing the whole review. Conversely,
+**reach for any other relevant skill or agent the environment offers** — including ones not
+listed here and ones added after this was written (e.g. a specialized reviewer that fits the
+kind of change at hand); survey what's installed rather than treating this list as exhaustive.
 
-1. **`/code-review`** — correctness bugs + reuse/simplification/efficiency cleanups. In
-   **Mode A** (pre-handoff) default to the **higher-effort, workflow-backed pass** — run the
-   battery via `/workflows` (fanning the reviewers out as a workflow) at high effort, rather
-   than a quick inline glance; low-effort inline review is reserved for spot checks, not
-   pre-handoff. **Mode C** likewise runs workflow-backed at high effort. Effort is chosen by
-   context, not manually escalated each run.
-2. **`/security-review`** — security review of the pending changes.
-3. **`/pr-review-toolkit:review-pr`** — the specialized agent suite (silent-failure,
-   type-design, test coverage, comment accuracy, etc.).
+1. **Core code review** (invoke `/code-review` when installed, or a dedicated high-effort
+   code-review subagent) — correctness bugs + reuse/simplification/efficiency cleanups. In
+   **Mode A** (pre-handoff) and **Mode C** (whole-repo), default to a **higher-effort,
+   fanned-out pass** (via workflow orchestration or parallel subagents) rather than a quick
+   inline glance; low-effort inline review is reserved for spot checks.
+2. **Security review** (invoke `/security-review` when installed, or a dedicated security
+   review subagent) — security audit of the pending changes.
+3. **Specialized review suite** (invoke `/pr-review-toolkit:review-pr` when installed, or
+   focused subagents covering silent failures, type design, test coverage, and comment
+   accuracy).
 4. **Adversarial review** — see below. This one is bespoke each run.
 5. **Independent second-opinion model** *(optional)* — a *different* model fails differently, so a second
    read from a cheaper tier or a local model is a genuine extra lens at low cost (for a local
@@ -109,8 +112,8 @@ installed rather than treating this list as exhaustive.
    **verify its claims**: its failure mode is misreading control flow and low signal on subtle
    logic, so treat its output as candidate findings to confirm, never as authority. Skip it
    when the change can't be understood without the whole repo (it has no repo access).
-6. **Newly-added suppressions are findings (standing, every run).** A built-in `/code-review`
-   or `/simplify` may quietly accept a silenced check as a "cleanup" — this battery does not.
+6. **Newly-added suppressions are findings (standing, every run).** A built-in code review
+   or simplification pass may quietly accept a silenced check as a "cleanup" — this battery does not.
    Scan the change's **added (`+`) lines** for suppressions it **newly applies to real code**:
    `# noqa` / `# ruff: noqa`, `# type: ignore` / `# pyright: ignore`, `// @ts-ignore` /
    `// @ts-expect-error`, `eslint-disable*`, `# pragma: no cover`, broad `per-file-ignores` table
@@ -135,7 +138,7 @@ installed rather than treating this list as exhaustive.
 
 ## Adversarial review (interpret per change, every time)
 
-Spin up an independent pass (a subagent, or a small `/workflows` panel) whose only job is
+Spin up an independent pass (a subagent, or a small workflow panel) whose only job is
 to **break this specific change** — not to confirm it works. Choose the angle of attack
 from the repo and the diff; do not run a fixed checklist. Pick the 2–4 failure modes most
 damaging *for this change*, e.g.:

@@ -8,7 +8,7 @@ description: >-
   via native sub-issues, linking branches/PRs with "Closes #N", and closing them deliberately.
   Prefers the GitHub MCP tools, falling back to the gh CLI. Reach for it whenever tracking or
   grooming development tasks as GitHub issues — but not for implementing a change (that
-  belongs to /dev-kit:ship, which delegates tracking here).
+  belongs to `ship`, which delegates tracking here).
 ---
 
 # handle-task-tracking
@@ -17,7 +17,7 @@ GitHub issues are the **durable task ledger** — the single source of truth for
 work that outlives any one session, branch, or person. A *healthy* tracker keeps one issue
 per outcome, each well-formed and current. A *robust* one keeps the state in GitHub rather
 than in a head or a chat scrollback, so the work survives context loss and hand-offs. This
-is the same principle `/dev-kit:ship` applies with its progress file under the git dir —
+is the same principle `ship` applies with its progress file under the git dir —
 externalize the plan so it can't evaporate — applied to the whole stream of work instead of
 one change.
 
@@ -91,7 +91,7 @@ already-fixed, with a one-line reason). Don't let issues sit in `triage` indefin
 untriaged pile is the first sign the tracker is going stale.
 
 Selecting *which* `status:ready` task to start — ranking them and explaining the pick — is
-`/dev-kit:open-work`'s job; this skill defines the labels that ranking reads. When you start
+`open-work`'s job; this skill defines the labels that ranking reads. When you start
 one, flip it to `status:in-progress` and self-assign. **Keep the issue current as the work
 reveals new information** — post a comment when a decision is made, an approach changes, or a
 blocker appears. The issue, not the chat, is the durable log.
@@ -106,7 +106,7 @@ status label stay authoritative so nothing breaks when the board isn't there.
 Tie the code to the ledger so they never drift:
 
 - **Branch from the issue** so the branch, PR, and issue are obviously one thread
-  (`/dev-kit:ship` does this).
+  (`ship` does this).
 - **Flip to `status:in-review`** when the PR opens, so the ledger shows the work is awaiting
   review rather than still in progress.
 - **Close from the PR** — `Closes #N` in the PR body closes the issue on merge and stamps it
@@ -116,7 +116,7 @@ Tie the code to the ledger so they never drift:
 
 The exact branch-name and `Refs` / `Blocked by` / `Related to` forms live in
 [`reference/recipes.md`](reference/recipes.md). `handle-task-tracking` tracks the *what*;
-`/dev-kit:ship` delivers the *change* that closes it — the issue is the durable record, ship
+`ship` delivers the *change* that closes it — the issue is the durable record, ship
 is the worktree-isolated, reviewed PR that resolves it.
 
 ## Reference issues and PRs as typed, glossed links
@@ -125,7 +125,7 @@ Whenever you mention an issue or PR **in your own output** — a capture confirm
 summary, a "what I closed" report — render it as a **typed, clickable markdown link, glossed
 on first mention**, never a bare `#N`. A bare number forces the reader to go look it up; a
 linked, titled reference reads at a glance. This is the canonical form of that rule;
-`/dev-kit:open-work` applies a presentation-only subset of it — keep the two consistent.
+`open-work` applies a presentation-only subset of it — keep the two consistent.
 
 - **Issue:** `[issue #46](https://github.com/<owner>/<repo>/issues/46)` (short title) — e.g.
   `[issue #46](…/issues/46) (add release-please gate)`.
@@ -160,7 +160,7 @@ closed issue must not still wear `status:in-progress` or `status:in-review` (nor
 fires only when the merge reaches the default branch with the keyword intact, so a squash
 that drops it, a typo'd reference, or an epic with no direct PR can leave the issue **open
 and stuck in `status:in-review`**. That stale label is exactly what makes a downstream
-reader — or `/dev-kit:open-work` — mistake done work for live work. When it happens, close
+reader — or `open-work` — mistake done work for live work. When it happens, close
 the issue by hand (with the resolution) and clear the label.
 
 ## Reconcile — re-verify the ledger against reality

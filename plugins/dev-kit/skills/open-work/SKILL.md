@@ -7,8 +7,8 @@ description: >-
   ready and startable item, never capped to a top-N — with a one-line rationale per standout
   pick. Leads with in-progress work to resume, then ranks status:ready by priority, staleness,
   and dependencies, surfaces blocked items, and flags an untriaged pile. Selects from the
-  ledger but neither grooms it (/dev-kit:handle-task-tracking) nor does the work
-  (/dev-kit:ship). Gathers and ranks via a bundled script.
+  ledger but neither grooms it (`handle-task-tracking`) nor does the work
+  (`ship`). Gathers and ranks via a bundled script.
 ---
 
 # open-work
@@ -23,10 +23,10 @@ of what needs attention before it's pickable.
 
 This is the **select** verb in the dev-kit loop:
 
-- **groom** — `/dev-kit:handle-task-tracking` keeps the ledger healthy (capture, triage,
+- **groom** — `handle-task-tracking` keeps the ledger healthy (capture, triage,
   decompose, link, close).
 - **select** — open-work (this) reads the ledger and recommends what to resume or start.
-- **execute** — `/dev-kit:ship` takes the chosen item from idea to a review-ready PR.
+- **execute** — `ship` takes the chosen item from idea to a review-ready PR.
 
 open-work **reuses, never redefines**, the status-label model. `handle-task-tracking` is the
 single source of truth for the labels; open-work only *consumes* them to rank.
@@ -34,13 +34,13 @@ single source of truth for the labels; open-work only *consumes* them to rank.
 ## What this is not
 
 - **Not grooming.** Creating, triaging, decomposing, relabeling, or closing issues is
-  `/dev-kit:handle-task-tracking`. open-work's *ranking* reads; it doesn't mutate the ledger.
+  `handle-task-tracking`. open-work's *ranking* reads; it doesn't mutate the ledger.
   The **one** exception is the auto-reconcile below: before ranking, it triggers
   `handle-task-tracking`'s **blocked-recheck slice** to clear a `status:blocked` whose blocker
   already closed, so the ranking is computed on corrected state instead of merely *reporting*
   drift it can't fix. That reconcile is a separate, clearly-attributed mutation — ranking itself
   stays read-only.
-- **Not doing the work.** Executing the chosen item end to end is `/dev-kit:ship`.
+- **Not doing the work.** Executing the chosen item end to end is `ship`.
 - **Single-repo.** Cross-repo aggregation is out of scope (possible later).
 
 ## Gather + Rank — run the script
@@ -59,8 +59,11 @@ applying the priority × staleness sort — is **mechanical, not judgment-based*
 which resolves the script's own PEP 723 header — no project install needed):
 
 ```bash
-uv run plugins/dev-kit/skills/open-work/scripts/rank_issues.py
+uv run "<path-to-this-skill>/scripts/rank_issues.py"
 ```
+
+(Resolve `<path-to-this-skill>` to `${CLAUDE_PLUGIN_ROOT}/skills/open-work` on Claude Code,
+or the directory containing this `SKILL.md` on Antigravity.)
 
 It infers `--owner`/`--repo` (via `gh repo view`) and `--viewer` (via `gh api user`) when
 omitted; pass them explicitly if the cwd isn't the target repo. It prints one JSON object:
@@ -106,7 +109,7 @@ a bare `enhancement` label. The script detects this itself (`"degraded": true` �
 label used anywhere) and, in that mode, also resolves a linked-PR proxy for every *assigned*
 issue (not just `status:in-progress`/`in-review` ones), so `resume` still surfaces real
 in-flight work without the labels. **Don't fail.** Flag the gap, recommend
-`/dev-kit:handle-task-tracking` to establish the labels (its
+`handle-task-tracking` to establish the labels (its
 [`reference/recipes.md`](../handle-task-tracking/reference/recipes.md) has the one-time
 `gh label create` block), then rank on whatever signal exists beyond the script's output: any
 explicit priority in the body, type, how **actionable** the issue is (clear acceptance
@@ -167,16 +170,16 @@ have to re-learn its shape.
    table cell, and never force a rationale line for every row once the list is long; the table
    itself is the complete ranked record, the prose is judgment on top of it.
 4. **`## Needs attention`** — the **untriaged count** (a bare number with the
-   `/dev-kit:handle-task-tracking` pointer), then **blocked** items as a table with columns
+   `handle-task-tracking` pointer), then **blocked** items as a table with columns
    `Issue | Pri | Blocked by | Updated` (the `Blocked by` cell lists every open blocker), then
    **done-but-open** items as a table with columns `Issue | Merged PR | Updated` (linked PR
    merged but the issue is still open / still labeled `status:in-*`; these just need closing
-   via `/dev-kit:handle-task-tracking`). Place a done-but-open issue **only here** — never under
+   via `handle-task-tracking`). Place a done-but-open issue **only here** — never under
    Resume, and never in the `in progress` count — even though its `status:in-*` label is stale.
 5. **`## Next action`** — one short paragraph naming the single best move. If one of **your**
    in-progress items stands out, that's **resume it** — check out its existing branch or open
-   its linked PR and keep going (`/dev-kit:ship` *starts* fresh work; it does not resume an
-   in-flight branch). Otherwise **start** the top ready pick with `/dev-kit:ship` (it branches,
+   its linked PR and keep going (`ship` *starts* fresh work; it does not resume an
+   in-flight branch). Otherwise **start** the top ready pick with `ship` (it branches,
    implements, and links the issue with a closing reference).
 
 ### Rules
@@ -238,7 +241,7 @@ Branch `feat/ollama-shellout` is checked out — resume it before starting anyth
 **[#19](https://github.com/nivintw/nivintw-ai-plugins/issues/19)** — quick win; clears the path for the guard refactor.
 
 ## Needs attention
-**Untriaged:** 1 — needs `/dev-kit:handle-task-tracking`.
+**Untriaged:** 1 — needs `handle-task-tracking`.
 
 **Blocked:**
 
@@ -252,10 +255,10 @@ Branch `feat/ollama-shellout` is checked out — resume it before starting anyth
 |-------|-----------|---------|
 | [#22](https://github.com/nivintw/nivintw-ai-plugins/issues/22) — add open-work skill | [#33](https://github.com/nivintw/nivintw-ai-plugins/pull/33) (merged) | 1d ago |
 
-Close it via `/dev-kit:handle-task-tracking` and clear its stale `status:in-*` label.
+Close it via `handle-task-tracking` and clear its stale `status:in-*` label.
 
 ## Next action
-Resume **[#31](https://github.com/nivintw/nivintw-ai-plugins/issues/31)** — check out `feat/ollama-shellout` and keep going. (`/dev-kit:ship` starts fresh work; it won't resume an in-flight branch.)
+Resume **[#31](https://github.com/nivintw/nivintw-ai-plugins/issues/31)** — check out `feat/ollama-shellout` and keep going. (`ship` starts fresh work; it won't resume an in-flight branch.)
 ```
 
 ### Worked example — an empty ledger
@@ -273,7 +276,7 @@ Nothing ready — no ready items (all closed).
 None — nothing untriaged, blocked, or done-but-open.
 
 ## Next action
-Queue is dry. Capture new work with `/dev-kit:handle-task-tracking`, or tell me what to tackle and I'll take it to `/dev-kit:ship`.
+Queue is dry. Capture new work with `handle-task-tracking`, or tell me what to tackle and I'll take it to `ship`.
 ```
 
 ## Tooling — the script for gathering + ranking, MCP/gh for candidate bodies
