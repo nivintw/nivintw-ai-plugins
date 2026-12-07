@@ -3,7 +3,7 @@ name: land
 description: >-
   Use when the user asks to "land" a change or PR — "land it", "land this", "land #N", or a
   bare "/land" — meaning take a change all the way to merged without waiting for a human
-  hand-off. A thin modifier on /dev-kit:ship: bare /land runs ship's full idea→PR workflow
+  hand-off. A thin modifier on `ship`: bare /land runs ship's full idea→PR workflow
   then autonomously merges instead of handing off; "land it" mid/after a ship run lands that
   run's PR; "land #N" attaches to an existing PR. It does NOT change the quality bar —
   required CI checks and (usually) Copilot convergence still gate the merge; land only removes
@@ -37,7 +37,7 @@ The landing **mechanics already exist** in ship's **Land the PR** section and
 [`../ship/reference/pr-landing-driver.md`](../ship/reference/pr-landing-driver.md). This skill is
 a thin front door to that verb — **do not restate or re-implement the loop.**
 
-- **Bare `/land`** → treat exactly as `/ship … and land it`: invoke **`/dev-kit:ship`** with
+- **Bare `/land`** → treat exactly as `/ship … and land it`: invoke the **`ship`** skill with
   `land` granted up front, so Phase 1's carve-out applies (design/plan choices for the rest of
   the run get *decided and logged*, not re-confirmed) and, at the point ship would hand off, it
   merges instead.

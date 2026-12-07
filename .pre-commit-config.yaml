@@ -204,3 +204,10 @@ repos:
         # Re-check whenever a plugin manifest or the release-please wiring changes.
         files: '^(plugins/.*/\.(claude|antigravity)-plugin/plugin\.json|\.config/release-please-config\.json|\.config/\.release-please-manifest\.json)$'
         pass_filenames: false
+
+      - id: check-skill-size
+        name: "📏 skills · Keep SKILL.md body within Antigravity's 24 KB limit"
+        entry: python3 scripts/check_skill_size.py
+        language: system
+        files: '^plugins/.*/skills/.*/SKILL\.md$'
+        pass_filenames: true

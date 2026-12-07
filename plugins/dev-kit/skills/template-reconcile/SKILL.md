@@ -8,7 +8,7 @@ description: >-
   update, scaffolding a divergence registry and synced-files test into the repo, and prompting
   to file upstream when a change touches a template-owned file. A companion to `copier update`
   — it does NOT run copier itself. The upstream-port prompt reuses
-  /dev-kit:handle-task-tracking's cross-repo filing.
+  `handle-task-tracking`'s cross-repo filing.
 ---
 
 # template-reconcile
@@ -92,7 +92,7 @@ the template and isn't in the divergence registry — prompt to file the same ch
 the template repo so it washes back on the next `copier update` instead of stranding a local
 divergence.
 
-Reuse `/dev-kit:handle-task-tracking`'s cross-repo issue filing (see the "File it in the right
+Reuse `handle-task-tracking`'s cross-repo issue filing (see the "File it in the right
 repo" guidance there). File the follow-up against `nivintw/copier-everything` (the `_src_path`)
 using the GitHub MCP's explicit `owner`/`repo` parameters, then report back a typed, glossed
 cross-repo link — `[nivintw/copier-everything#N](url)` — so the user can click through. Do NOT
@@ -112,6 +112,6 @@ is needed.
   and re-renders templates. This skill verifies the result; it doesn't drive copier.
 - **Not automatic upstreaming** — it prompts when a template-owned file is edited; the human
   decides whether to file upstream.
-- **Not cross-repo issue filing** — that capability lives in `/dev-kit:handle-task-tracking`.
+- **Not cross-repo issue filing** — that capability lives in `handle-task-tracking`.
   This skill invokes it; it doesn't reimplement it.
 - **Not copier's templating** — this skill inspects and gates the output; copier produces it.

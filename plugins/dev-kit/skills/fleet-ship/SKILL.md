@@ -4,7 +4,7 @@ description: >-
   Use when the user asks to "ship a batch across repos", "coordinate a fleet ship", or hands
   over issues living in more than one repository to drive together — especially a cross-repo
   chain like a copier-everything template change plus the downstream `copier update` adoptions
-  it enables. The CROSS-REPO layer above /dev-kit:ship: where ship batches within ONE repo,
+  it enables. The CROSS-REPO layer above `ship`: where `ship` batches within ONE repo,
   fleet-ship coordinates a set spanning MULTIPLE — per-repo worktrees + PRs,
   dependency-ordered (upstream-before-downstream), and review-deduplicated (the source change
   is reviewed once; downstream PRs review only the adoption diff). Reuses ship's batching and
@@ -20,8 +20,8 @@ repos** and it drives the whole thing — per-repo worktrees and PRs, ordered by
 dependencies, with shared logic reviewed once instead of once per repo.
 
 It **coordinates and sequences** per-repo `ship` runs; it does not reimplement them. Every
-single-repo concern — the worktree, the plan, tiered implementation, `/simplify`, docs,
-`/dev-kit:review-pr`, the gate, the PR, Copilot convergence, and (under `land`) the merge — is
+single-repo concern — the worktree, the plan, tiered implementation, simplification, docs,
+`review-pr`, the gate, the PR, Copilot convergence, and (under `land`) the merge — is
 `ship`'s, run per repo. fleet-ship owns only what's genuinely cross-repo: **grouping, ordering,
 review-dedup, and continuation state.**
 
@@ -67,14 +67,14 @@ dependencies.
 
 - **`ship`-only vs `land`-granted.** A fleet batch can hand off each PR for human merge
   (`ship` default) or, under **`land`**, drive each PR to a merged state in dependency order — the same
-  `/dev-kit:land` verb, applied per repo. Under `land`, a downstream repo's run doesn't start
+  `land` verb, applied per repo. Under `land`, a downstream repo's run doesn't start
   until its upstream PR is **merged** (and released if release-gated); under `ship`-only, the
   human merges each in order and fleet-ship surfaces the ordering they must follow.
 
 ### 4. Deduplicate review across repos
 
 Review the **source** change **once** — in the upstream repo's PR, via that run's normal
-`/dev-kit:review-pr`. Downstream **adoption** PRs then review only the **adoption diff** (the
+`review-pr`. Downstream **adoption** PRs then review only the **adoption diff** (the
 `copier update` result, the wiring, the local reconciliation), **not** the upstream logic again.
 Re-reviewing identical logic in every downstream repo is the redundant cost fleet-ship exists to
 remove — carry the upstream review's verdict forward and scope each downstream review to what's
@@ -85,7 +85,7 @@ actually new in that repo.
 A cross-repo batch must survive **worktree teardown** (each repo's worktree is torn down as its
 PR lands) and run **from any cwd** (it spans repos, so it can't key off one repo's git dir the
 way `ship` keys its per-repo `state` to `$(git rev-parse --git-dir)/ship/`). That pushes any
-continuation gate toward **user-global** scope (e.g. under `~/.claude`) — and **user-global
+continuation gate toward **user-global** scope (e.g. under `~/.claude` or `~/.gemini`) — and **user-global
 scope IS the collision surface.**
 
 **Mandatory lesson (from the internal fork's DSAI-1754):** a prior cross-repo batch mechanism
@@ -117,14 +117,14 @@ fleet-ship coordinates; it does not lower the bar.
 - **Merge / `land` decisions** stay gated per the `ship`/`land` model. Under `ship`-only,
   fleet-ship never merges — it hands off each PR and tells the human the dependency order. Under
   `land`, it merges per repo, still only on green CI + converged review, exactly as
-  `/dev-kit:land` does.
+  `land` does.
 
 ## What it reuses (never reimplements)
 
 - **`ship` Phase 1** — the single-repo batch (issues → worktree → PR) is run per repo, unchanged.
-- **`/dev-kit:land`** — the per-repo merge verb, for a `land`-granted fleet batch.
-- **`/dev-kit:review-pr`** — each repo's review; fleet-ship only deduplicates *across* repos.
-- **`/dev-kit:handle-task-tracking`** — issue lifecycle + cross-repo linking, per repo.
+- **`land`** — the per-repo merge verb, for a `land`-granted fleet batch.
+- **`review-pr`** — each repo's review; fleet-ship only deduplicates *across* repos.
+- **`handle-task-tracking`** — issue lifecycle + cross-repo linking, per repo.
 
 Relates to `repo-management`, which already reasons about the fleet as a whole (for settings);
 fleet-ship is the *execution* counterpart for a coordinated cross-repo change.

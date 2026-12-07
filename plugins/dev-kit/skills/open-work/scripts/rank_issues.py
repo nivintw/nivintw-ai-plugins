@@ -4,7 +4,7 @@
 # /// script
 # requires-python = ">=3.11"
 # ///
-"""Gather and rank a repo's open GitHub issues for /dev-kit:open-work.
+"""Gather and rank a repo's open GitHub issues for the dev-kit open-work skill.
 
 Split into an impure `gather()` (shells out to `gh`) and a pure `rank()` (partitioning,
 sorting, degraded-mode detection) so the deterministic half is unit-testable without live

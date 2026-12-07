@@ -158,4 +158,4 @@ is a hard gate — any NO blocks publishing.
   do for you.
 - **Not a general code security audit** — it covers the go-public-specific risks (secret
   history, license gaps, private artifacts). For a broader security review of the code
-  itself, reach for `/security-review`.
+  itself, reach for a dedicated security review (e.g. `review-pr` or `/security-review`).
