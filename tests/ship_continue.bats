@@ -185,3 +185,74 @@ run_hook() {
   [ "$status" -eq 0 ]
   [ -z "$output" ]
 }
+
+# --- Antigravity (--format agy) contract -------------------------------------------------
+
+run_agy_hook() {
+  local cwd="$1" active="${2:-false}" reason="${3:-NO_TOOL_CALL}"
+  run bash "$HOOK" --format agy <<<"{\"cwd\":\"$cwd\",\"continuationActive\":$active,\"terminationReason\":\"$reason\"}"
+}
+
+@test "agy: emits decision:continue when state names an active phase" {
+  set_state "phase-6-review"
+  run_agy_hook "$REPO"
+  [ "$status" -eq 0 ]
+  echo "$output" | jq -e '.decision == "continue"'
+  echo "$output" | jq -e '.reason | test("hand-back"; "i")'
+  echo "$output" | jq -e '.reason | test("phase-6-review")'
+}
+
+@test "agy: emits empty JSON object {} when allowing stop (gate, waiting, done, no state)" {
+  run_agy_hook "$REPO"
+  [ "$status" -eq 0 ]
+  [ "$output" = "{}" ]
+
+  for tok in "gate:plan-signoff" "waiting:ci" "done"; do
+    set_state "$tok"
+    run_agy_hook "$REPO"
+    [ "$status" -eq 0 ]
+    [ "$output" = "{}" ]
+  done
+}
+
+@test "agy: allows stop when continuationActive is true (loop guard)" {
+  set_state "phase-3-implement"
+  run_agy_hook "$REPO" true
+  [ "$status" -eq 0 ]
+  [ "$output" = "{}" ]
+}
+
+@test "agy: allows stop on non-normal terminationReason (USER_CANCELED, ERROR, MAX_INVOCATIONS)" {
+  set_state "phase-3-implement"
+  for reason in "USER_CANCELED" "ERROR" "MAX_INVOCATIONS" "MAX_TOKEN_BUDGET_EXCEEDED"; do
+    run_agy_hook "$REPO" false "$reason"
+    [ "$status" -eq 0 ]
+    [ "$output" = "{}" ] || {
+      echo "expected {} for terminationReason=$reason, got: $output"
+      return 1
+    }
+  done
+}
+
+@test "agy: fails open with {} on malformed payload, missing cwd, or missing jq" {
+  set_state "phase-3-implement"
+  cd "$REPO"
+
+  run bash "$HOOK" --format agy <<<"{not valid json"
+  [ "$status" -eq 0 ]
+  [ "$output" = "{}" ]
+
+  run bash "$HOOK" --format agy <<<"{\"continuationActive\":false}"
+  [ "$status" -eq 0 ]
+  [ "$output" = "{}" ]
+
+  local shim="$SANDBOX/bin"
+  mkdir -p "$shim"
+  for cmd in bash git env head grep tr cat printf; do
+    p="$(command -v "$cmd" || true)"
+    [ -n "$p" ] && ln -sf "$p" "$shim/$cmd"
+  done
+  run env PATH="$shim" bash "$HOOK" --format agy <<<"{\"cwd\":\"$REPO\",\"continuationActive\":false}"
+  [ "$status" -eq 0 ]
+  [ "$output" = "{}" ]
+}

@@ -1,7 +1,8 @@
 # nivintw-ai-plugins
 
-Tyler Nivin's Claude Code plugins — a scriptable terminal-recording toolkit and a human +
-AI development workflow. Add the marketplace, install a plugin, then just ask Claude Code.
+Tyler Nivin's AI coding agent plugins (Claude Code & Antigravity) — a scriptable
+terminal-recording toolkit and a human + AI development workflow. Register the plugins,
+then just ask your agent.
 
 ## Plugins
 
@@ -45,7 +46,7 @@ Three plugins — twelve commands and a worktree-safety hook.
 
 ## Install
 
-=== "From the marketplace"
+=== "Claude Code (marketplace)"
 
     ```text
     # add the marketplace
@@ -56,7 +57,7 @@ Three plugins — twelve commands and a worktree-safety hook.
     /plugin install worktree-guard@nivintw-ai-plugins
     ```
 
-=== "From a local clone"
+=== "Claude Code (local clone)"
 
     Point the marketplace at the directory instead of the GitHub repo:
 
@@ -66,5 +67,21 @@ Three plugins — twelve commands and a worktree-safety hook.
 
     Then install plugins the same way as above.
 
-Once installed, just ask Claude Code for what you want — the skills activate on their own;
+=== "Antigravity (local clone)"
+
+    Clone the repo and point `~/.gemini/config/plugins.json` at its `plugins/` directory
+    (excluding Claude-only `worktree-guard`):
+
+    ```json
+    {
+      "entries": [
+        {
+          "path": "~/workspace/nivintw-ai-plugins/plugins",
+          "exclude": ["worktree-guard"]
+        }
+      ]
+    }
+    ```
+
+Once installed, just ask your agent for what you want — the skills activate on their own;
 there's nothing else to configure.

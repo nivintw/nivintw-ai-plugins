@@ -38,7 +38,8 @@ more:
 
 ## Install
 
-No commands to learn — install it and it just watches.
+`worktree-guard` is **Claude Code only** (it specifically guards `.claude/worktrees/<name>/`
+and Claude Code's file-editing tools). No commands to learn — install it and it just watches.
 
 ```text
 # add the marketplace, then install the guard

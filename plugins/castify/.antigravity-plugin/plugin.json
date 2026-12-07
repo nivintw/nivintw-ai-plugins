@@ -1,0 +1,10 @@
+{
+  "name": "castify",
+  "version": "0.3.0",
+  "description": "Make asciinema recordings scriptable via a tmux-driven harness so terminal casts — including interactive TUIs like fzf — are reproducible, deterministic, and automatable.",
+  "author": {
+    "name": "Tyler Nivin"
+  },
+  "homepage": "https://github.com/nivintw/nivintw-ai-plugins/tree/main/plugins/castify",
+  "repository": "https://github.com/nivintw/nivintw-ai-plugins"
+}

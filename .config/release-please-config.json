@@ -9,6 +9,7 @@
       "component": "castify",
       "extra-files": [
         { "type": "json", "path": ".claude-plugin/plugin.json", "jsonpath": "$.version" },
+        { "type": "json", "path": ".antigravity-plugin/plugin.json", "jsonpath": "$.version" },
         { "type": "generic", "path": "/docs/versions/castify.js" }
       ]
     },
@@ -17,6 +18,7 @@
       "component": "dev-kit",
       "extra-files": [
         { "type": "json", "path": ".claude-plugin/plugin.json", "jsonpath": "$.version" },
+        { "type": "json", "path": ".antigravity-plugin/plugin.json", "jsonpath": "$.version" },
         { "type": "generic", "path": "/docs/versions/dev-kit.js" }
       ]
     },

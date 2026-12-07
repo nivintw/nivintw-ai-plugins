@@ -1,0 +1,11 @@
+{
+  "ship-continue": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "./hooks/ship-continue.sh --format agy",
+        "timeout": 10
+      }
+    ]
+  }
+}

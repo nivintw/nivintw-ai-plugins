@@ -112,7 +112,25 @@ Eleven commands — each gets its own page.
 
 ## Install
 
-```text
-/plugin marketplace add nivintw/nivintw-ai-plugins
-/plugin install dev-kit@nivintw-ai-plugins
-```
+=== "Claude Code"
+
+    ```text
+    /plugin marketplace add nivintw/nivintw-ai-plugins
+    /plugin install dev-kit@nivintw-ai-plugins
+    ```
+
+=== "Antigravity"
+
+    Point `~/.gemini/config/plugins.json` at your local clone's `plugins/` directory
+    (excluding Claude-only `worktree-guard`):
+
+    ```json
+    {
+      "entries": [
+        {
+          "path": "~/workspace/nivintw-ai-plugins/plugins",
+          "exclude": ["worktree-guard"]
+        }
+      ]
+    }
+    ```

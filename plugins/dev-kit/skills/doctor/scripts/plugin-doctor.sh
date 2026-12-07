@@ -136,6 +136,10 @@ resolve_hook_script() {
   cmd="${cmd//\$CLAUDE_PLUGIN_ROOT/$vdir}"
   read -ra toks <<<"$cmd"
   for tok in "${toks[@]}"; do
+    tok="${tok#\"}"
+    tok="${tok%\"}"
+    tok="${tok#\'}"
+    tok="${tok%\'}"
     if [ -f "$tok" ]; then
       printf '%s\n' "$tok"
       return 0

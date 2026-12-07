@@ -9,7 +9,7 @@
 # below now match the fleet-general baseline — this repo proved them out first and they've
 # since been folded upstream (nivintw/copier-everything#178).
 site_name: "nivintw-ai-plugins"
-site_description: "Tyler Nivin's Claude Code plugin marketplace."
+site_description: "Tyler Nivin's AI coding agent plugins (Claude Code & Antigravity)."
 site_url: "https://nivintw.github.io/nivintw-ai-plugins/"
 repo_url: "https://github.com/nivintw/nivintw-ai-plugins"
 repo_name: "nivintw/nivintw-ai-plugins"

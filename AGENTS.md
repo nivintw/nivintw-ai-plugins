@@ -5,7 +5,7 @@ SPDX-License-Identifier: MIT
 
 # Agent instructions — nivintw-ai-plugins
 
-Tyler Nivin's Claude Code plugin marketplace.
+Tyler Nivin's AI coding agent plugins (Claude Code & Antigravity).
 
 Baseline guidance for AI coding agents working in this repo. Keep it current as the project
 grows.
