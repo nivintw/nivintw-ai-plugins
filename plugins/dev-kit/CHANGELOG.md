@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.0](https://github.com/nivintw/nivintw-ai-plugins/compare/dev-kit-v0.23.1...dev-kit-v0.24.0) (2026-12-07)
+
+
+### Features
+
+* Add Antigravity plugin manifests, dual-contract hook, and validation ([b5a1865](https://github.com/nivintw/nivintw-ai-plugins/commit/b5a18652ff27c6e881189f9a8ad5748763d8d442))
+
 ## [0.23.1](https://github.com/nivintw/nivintw-claude-skills/compare/dev-kit-v0.23.0...dev-kit-v0.23.1) (2026-07-09)
 
 
