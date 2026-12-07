@@ -1,4 +1,4 @@
-# nivintw-claude-skills
+# nivintw-ai-plugins
 
 Tyler Nivin's Claude Code plugins — a scriptable terminal-recording toolkit and a human +
 AI development workflow. Add the marketplace, install a plugin, then just ask Claude Code.
@@ -49,11 +49,11 @@ Three plugins — twelve commands and a worktree-safety hook.
 
     ```text
     # add the marketplace
-    /plugin marketplace add nivintw/nivintw-claude-skills
+    /plugin marketplace add nivintw/nivintw-ai-plugins
     # install a plugin
-    /plugin install castify@nivintw-claude-skills
-    /plugin install dev-kit@nivintw-claude-skills
-    /plugin install worktree-guard@nivintw-claude-skills
+    /plugin install castify@nivintw-ai-plugins
+    /plugin install dev-kit@nivintw-ai-plugins
+    /plugin install worktree-guard@nivintw-ai-plugins
     ```
 
 === "From a local clone"
@@ -61,7 +61,7 @@ Three plugins — twelve commands and a worktree-safety hook.
     Point the marketplace at the directory instead of the GitHub repo:
 
     ```text
-    /plugin marketplace add ~/workspace/nivintw-claude-skills
+    /plugin marketplace add ~/workspace/nivintw-ai-plugins
     ```
 
     Then install plugins the same way as above.

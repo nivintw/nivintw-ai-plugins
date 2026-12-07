@@ -3,10 +3,10 @@ SPDX-FileCopyrightText: © 2026 Tyler Nivin
 SPDX-License-Identifier: MIT
 -->
 
-# nivintw-claude-skills
+# nivintw-ai-plugins
 
 Tyler Nivin's [Claude Code](https://claude.com/claude-code) plugin marketplace. Full docs:
-[nivintw.github.io/nivintw-claude-skills](https://nivintw.github.io/nivintw-claude-skills/).
+[nivintw.github.io/nivintw-ai-plugins](https://nivintw.github.io/nivintw-ai-plugins/).
 
 ## Plugins
 
@@ -59,7 +59,7 @@ and calls the others, but each stands alone:
 Five more — `land` (a discoverable entry point to ship's merge verb),
 `doctor`, `pre-public-hardening`, `dry-dock-overhaul`, and `template-reconcile` —
 are occasional or standalone checks; see the
-[full dev-kit docs](https://nivintw.github.io/nivintw-claude-skills/dev-kit/) for
+[full dev-kit docs](https://nivintw.github.io/nivintw-ai-plugins/dev-kit/) for
 all eleven.
 
 ### `worktree-guard`
@@ -77,16 +77,16 @@ run state, kept in the worktree's own git dir, the guard knows to allow).
 ## Install
 
 ```text
-/plugin marketplace add nivintw/nivintw-claude-skills
-/plugin install castify@nivintw-claude-skills
-/plugin install dev-kit@nivintw-claude-skills
-/plugin install worktree-guard@nivintw-claude-skills
+/plugin marketplace add nivintw/nivintw-ai-plugins
+/plugin install castify@nivintw-ai-plugins
+/plugin install dev-kit@nivintw-ai-plugins
+/plugin install worktree-guard@nivintw-ai-plugins
 ```
 
 Or from a local clone:
 
 ```text
-/plugin marketplace add ~/workspace/nivintw-claude-skills
+/plugin marketplace add ~/workspace/nivintw-ai-plugins
 ```
 
 Then just ask Claude Code to record a terminal cast of a command — the skill

@@ -1,6 +1,6 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "nivintw-claude-skills",
+  "name": "nivintw-ai-plugins",
   "description": "Tyler Nivin's Claude Code plugins.",
   "owner": {
     "name": "Tyler Nivin",

@@ -9,7 +9,7 @@ set -euo pipefail
 # advisory. Backs /dev-kit:doctor's version-drift check and hook inventory.
 #
 # Usage: plugin-doctor.sh [marketplace] [owner/repo]
-#   marketplace : cache dir under ~/.claude/plugins/cache (default: nivintw-claude-skills)
+#   marketplace : cache dir under ~/.claude/plugins/cache (default: nivintw-ai-plugins)
 #   owner/repo  : GitHub repo whose <plugin>-v<ver> release tags are the source of truth
 #                 (default: nivintw/<marketplace>)
 #
@@ -25,7 +25,7 @@ set -euo pipefail
 # Always exits 0 — this is a report, not a gate. Drift is signalled in the STATUS column and
 # a final summary line, so a caller running it as a plain command never sees a "failure".
 
-marketplace="${1:-nivintw-claude-skills}"
+marketplace="${1:-nivintw-ai-plugins}"
 repo="${2:-nivintw/${marketplace}}"
 cache="${HOME}/.claude/plugins/cache/${marketplace}"
 

@@ -9,7 +9,7 @@
 exclude = [
   # release-please's generated CHANGELOG links to compare/<prev>...<next>, but the <next> tag
   # isn't cut until the Release PR merges, so it 404s on every Release PR until then (self-heals).
-  "github\\.com/nivintw/nivintw-claude-skills/compare/",
+  "github\\.com/nivintw/nivintw-ai-plugins/compare/",
   # The REUSE badge's /info/ endpoint 404s until this repo is registered/crawled by
   # reuse.software (the /badge/ SVG still renders); self-heals once registered.
   "api\\.reuse\\.software/info/",
@@ -25,7 +25,7 @@ exclude = [
   "file://.*/docs/dev-kit/[a-z-]+$",
   # The published-site URL in README.md 404s until the batch Pages-source flip
   # (nivintw/repo-management#88) points Pages at the MkDocs build. Remove once it lands.
-  "https://nivintw\\.github\\.io/nivintw-claude-skills/dev-kit/",
+  "https://nivintw\\.github\\.io/nivintw-ai-plugins/dev-kit/",
   # Documentation universals — safe to exclude in any project's docs.
   # Loopback / local-dev hosts that never resolve in CI.
   "^https?://(localhost|127\\.0\\.0\\.1)([:/]|$)",
