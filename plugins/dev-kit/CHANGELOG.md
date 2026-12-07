@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.25.0](https://github.com/nivintw/nivintw-ai-plugins/compare/dev-kit-v0.24.0...dev-kit-v0.25.0) (2026-12-07)
+
+
+### Features
+
+* **dev-kit:** Split oversized skills under 24 KB and generalize for Antigravity ([f333f7a](https://github.com/nivintw/nivintw-ai-plugins/commit/f333f7a80495bdc73d633d45b24c3d98d929bac4))
+
 ## [0.24.0](https://github.com/nivintw/nivintw-ai-plugins/compare/dev-kit-v0.23.1...dev-kit-v0.24.0) (2026-12-07)
 
 
