@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/nivintw/nivintw-ai-plugins/compare/castify-v0.3.0...castify-v0.4.0) (2026-12-09)
+
+
+### Features
+
+* Add Antigravity plugin manifests, dual-contract hook, and validation ([b5a1865](https://github.com/nivintw/nivintw-ai-plugins/commit/b5a18652ff27c6e881189f9a8ad5748763d8d442))
+
 ## [0.3.0](https://github.com/nivintw/nivintw-claude-skills/compare/castify-v0.2.1...castify-v0.3.0) (2026-07-06)
 
 
