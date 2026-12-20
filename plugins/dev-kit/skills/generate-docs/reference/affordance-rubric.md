@@ -4,8 +4,9 @@ What **excellent docs must afford a reader** — the generic, repo-agnostic stan
 `generate-docs` consults every run when judging whether a page communicates well (Core
 philosophy #4). This is the skill's own **shipped reference material** (like
 `dry-dock-overhaul`'s `lens-examples.md`), versioned and distributed with the plugin — *not* a
-per-repo artifact. Per-repo specifics (which topics exist, how the nav is shaped) are still
-re-derived from the code each run; this rubric is only the standard those pages are held to.
+per-repo artifact. Per-repo specifics (which topics exist, how the sidebar is shaped) are
+still re-derived from the code each run; this rubric is only the standard those pages are
+held to.
 
 It is a rubric, not a checklist: a page doesn't need every affordance, and a repo can surface a
 need none of these name. Use it to ask "is this the best way to communicate this?" with concrete
@@ -17,8 +18,10 @@ answers in hand, rather than defaulting to plain paragraphs.
   landing page and each page's opening orient before they explain.
 - **Every page answers a real question a reader arrives with** — not "here is the surface,"
   but "here is how to do the thing you came to do."
-- **The reader can tell where they are and where to go next** — the nav reflects how someone
-  actually looks for things, and related pages link to each other instead of restating.
+- **The reader can tell where they are and where to go next** — the sidebar reflects how
+  someone actually looks for things, and related pages link to each other instead of restating.
+- **The site is a superset of the README.** Anything the README promises (reusable workflows,
+  commands, examples, capabilities) has a real home on the docs site.
 
 ## The right shape for the content
 
@@ -30,7 +33,13 @@ answers in hand, rather than defaulting to plain paragraphs.
 - **Non-obvious claims carry a runnable example** — the smallest command/snippet that shows the
   behavior, not just an assertion of it.
 - **Callouts (warnings, gotchas, prerequisites) are visually distinct** from the main flow
-  (e.g. Material admonitions), so the reader can't skim past a load-bearing caveat.
+  (e.g. Starlight asides), so the reader can't skim past a load-bearing caveat.
+- **Map credentials to capabilities.** Any tool that calls an authenticated API includes a
+  table mapping each feature or operation to the exact scope or permission it requires (read
+  vs. write) — vague guidance like "scopes covering whatever you manage" is not actionable.
+- **Give reference pages lifecycle recipes.** Alongside per-field or per-command reference,
+  include a few short "How do I…" step lists for common lifecycle tasks (retire, rotate,
+  revoke, upgrade) whose steps are otherwise scattered across sections.
 
 ## Honesty and altitude
 
@@ -40,6 +49,10 @@ answers in hand, rather than defaulting to plain paragraphs.
   the heading, no "this section describes…" throat-clearing.
 - **Code is the source of truth; the page never invents behavior the code doesn't have** — and
   never promises a capability that isn't there.
+- **State what an override can't express.** For any layering, inheritance, or merge system
+  (config `extends:`, theme overrides, env layering), document what a child *cannot* do, not
+  only what it can (e.g. an empty list preserving inherited entries vs. explicit `null`
+  opt-out).
 - **The failure/edge case is documented, not just the happy path** — what breaks, what the
   error means, how to recover.
 
