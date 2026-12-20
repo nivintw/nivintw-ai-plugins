@@ -217,6 +217,8 @@ update_default
 
 # ------------------------------ Prune merged worktrees ------------------------------- #
 current_top=$(git rev-parse --show-toplevel 2>/dev/null || true)
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+ship_state_helper="$script_dir/../../ship/scripts/ship-state.sh"
 
 while IFS=$'\t' read -r wt branch; do
   # Only manage worktrees under .claude/worktrees/ — never the primary checkout.
@@ -249,11 +251,22 @@ while IFS=$'\t' read -r wt branch; do
     continue
   fi
 
+  wt_state_dir=""
+  if [ -r "$ship_state_helper" ]; then
+    wt_state_dir="$(bash "$ship_state_helper" dir --cwd "$wt" 2>/dev/null || true)"
+  fi
+
   if [ "$DRY_RUN" = 1 ]; then
     echo "[dry-run] would remove merged worktree: $wt [$branch]"
+    if [ -n "$wt_state_dir" ] && [ -d "$wt_state_dir" ]; then
+      echo "[dry-run] would remove ship state for worktree: $wt_state_dir"
+    fi
     removed_wt=$((removed_wt + 1))
   elif git worktree remove "$wt"; then
     echo "Removed merged worktree: $wt [$branch]"
+    if [ -n "$wt_state_dir" ] && [ -d "$wt_state_dir" ] && [ ! -L "$wt_state_dir" ]; then
+      rm -rf "$wt_state_dir"
+    fi
     removed_wt=$((removed_wt + 1))
   else
     echo "    WARNING: failed to remove worktree: $wt" >&2
@@ -265,6 +278,20 @@ done < <(git worktree list --porcelain | awk '
   /^$/{if (wt != "") print wt"\t"br; wt=""}
   END{if (wt != "") print wt"\t"br}
 ')
+
+# Prune any orphaned /dev-kit:ship external state dirs belonging to this repo whose worktree
+# git dir no longer exists on disk (e.g. removed manually or via ExitWorktree).
+if [ -r "$ship_state_helper" ]; then
+  common_dir_raw="$(git rev-parse --git-common-dir 2>/dev/null || true)"
+  if [ -n "$common_dir_raw" ] && [ -d "$common_dir_raw" ]; then
+    common_dir="$(cd -- "$common_dir_raw" && pwd -P)"
+    if [ "$DRY_RUN" = 1 ]; then
+      bash "$ship_state_helper" prune --dry-run --repo "$common_dir" || true
+    else
+      bash "$ship_state_helper" prune --repo "$common_dir" || true
+    fi
+  fi
+fi
 
 # ------------------------------- Prune merged branches ------------------------------- #
 delete_branch() {

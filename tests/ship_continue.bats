@@ -12,6 +12,8 @@
 setup() {
   SANDBOX="$(mktemp -d)"
   HOOK="$BATS_TEST_DIRNAME/../plugins/dev-kit/hooks/ship-continue.sh"
+  HELPER="$BATS_TEST_DIRNAME/../plugins/dev-kit/skills/ship/scripts/ship-state.sh"
+  export DEV_KIT_SHIP_STATE_ROOT="$SANDBOX/ship-state"
   REPO="$SANDBOX/repo"
   export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com
   export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
@@ -24,10 +26,9 @@ teardown() {
   rm -rf "$SANDBOX"
 }
 
-# Write a state token into the repo's ship dir.
+# Write a state token into the repo's ship state dir via ship-state.sh.
 set_state() {
-  mkdir -p "$REPO/.git/ship"
-  printf '%s\n' "$1" >"$REPO/.git/ship/state"
+  bash "$HELPER" set-state "$1" --cwd "$REPO"
 }
 
 # Run the hook with a payload for the given cwd (and optional stop_hook_active flag).
@@ -145,15 +146,12 @@ run_hook() {
 }
 
 @test "per-worktree isolation: blocks inside a linked worktree, main checkout stays independent" {
-  # This is the property #25 introduces — state travels with each worktree's own git dir.
+  # State is keyed off each worktree's own canonical git dir so parallel sessions never collide.
   git -C "$REPO" commit -q --allow-empty -m init # worktree add needs a commit
   local wt="$SANDBOX/wt"
   git -C "$REPO" worktree add -q "$wt" -b feature
-  # Arm an active phase in the WORKTREE's own git dir (…/.git/worktrees/wt/ship/state).
-  local wt_gitdir
-  wt_gitdir="$(git -C "$wt" rev-parse --absolute-git-dir)"
-  mkdir -p "$wt_gitdir/ship"
-  printf 'phase-6-review\n' >"$wt_gitdir/ship/state"
+  # Arm an active phase in the WORKTREE's own state dir.
+  bash "$HELPER" set-state "phase-6-review" --cwd "$wt"
   # Inside the linked worktree → blocks (reads the worktree's own state).
   run_hook "$wt"
   echo "$output" | jq -e '.decision == "block"'
