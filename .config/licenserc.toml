@@ -38,6 +38,12 @@ excludes = [
   # The Claude Code guard hooks ship verbatim from the template (no per-file templating), so
   # they carry no inline header — excluded here and licensed via REUSE.toml instead.
   ".claude/hooks/**",
+  # Starlight docs content (frontmatter --- on line 1), Bun lockfile, and static assets are
+  # licensed via REUSE.toml instead of inline headers.
+  "docs/src/content/docs/**",
+  "docs/bun.lock",
+  "docs/public/**",
+  "docs/src/assets/**",
 ]
 
 # '#'-comment files hawkeye doesn't map by default. (.gitignore stays in hawkeye's default

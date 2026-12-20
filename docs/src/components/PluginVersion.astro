@@ -1,0 +1,23 @@
+---
+// SPDX-FileCopyrightText: © 2026 Tyler Nivin
+// SPDX-License-Identifier: MIT
+
+import { VERSION as castifyVersion } from "../data/versions/castify";
+import { VERSION as devKitVersion } from "../data/versions/dev-kit";
+import { VERSION as worktreeGuardVersion } from "../data/versions/worktree-guard";
+
+interface Props {
+  name: "castify" | "dev-kit" | "worktree-guard";
+}
+
+const VERSIONS: Record<Props["name"], string> = {
+  castify: castifyVersion,
+  "dev-kit": devKitVersion,
+  "worktree-guard": worktreeGuardVersion,
+};
+
+const { name } = Astro.props;
+const version = VERSIONS[name];
+---
+
+<span class="plugin-version">v{version}</span>

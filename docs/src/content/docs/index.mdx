@@ -1,0 +1,93 @@
+---
+title: nivintw-ai-plugins
+description: Tyler Nivin's AI coding agent plugins for Claude Code and Antigravity.
+---
+
+import { Card, CardGrid, Tabs, TabItem } from "@astrojs/starlight/components";
+import PluginVersion from "../../components/PluginVersion.astro";
+
+Tyler Nivin's AI coding agent plugins (Claude Code & Antigravity) — a scriptable
+terminal-recording toolkit, a human + AI development workflow, and a worktree safety net.
+Register the plugins, then just ask your agent.
+
+## Plugins
+
+Three plugins — thirteen commands and a worktree-safety hook.
+
+<CardGrid>
+  <Card title="castify" icon="laptop">
+    <PluginVersion name="castify" />
+
+    Scriptable asciinema recordings. Script every keystroke and pause instead of performing
+    a session live, so casts are reproducible and deterministic — and so you can record
+    interactive TUIs like `fzf`, `less`, and `vim` at all.
+
+    [Explore castify](./castify/) · [`/castify:record-terminal-casts`](./castify/#commands)
+  </Card>
+
+  <Card title="dev-kit" icon="rocket">
+    <PluginVersion name="dev-kit" />
+
+    A human + AI teaming development workflow. Take a change from idea to a reviewed PR,
+    coordinate cross-repo batches, track work as issues, pick what to do next, and keep your
+    local clone and docs tidy — with the human in control at the ends.
+
+    [Explore dev-kit](./dev-kit/) · [`/dev-kit:ship`](./dev-kit/ship/) ·
+    [12 commands total](./dev-kit/#commands)
+  </Card>
+
+  <Card title="worktree-guard" icon="approve-check-circle">
+    <PluginVersion name="worktree-guard" />
+
+    A safety net for git-worktree work *(Claude Code only)*. One `PreToolUse` hook that
+    blocks an accidental write to the **parent checkout** while you're in a worktree —
+    editing main's copy instead of the worktree's. Inert outside a worktree; fail-open on
+    any error.
+
+    No commands — [install it and it just watches](./worktree-guard/#install).
+  </Card>
+</CardGrid>
+
+## Install
+
+<Tabs syncKey="harness">
+  <TabItem label="Claude Code (marketplace)">
+    ```text
+    # add the marketplace
+    /plugin marketplace add nivintw/nivintw-ai-plugins
+    # install a plugin
+    /plugin install castify@nivintw-ai-plugins
+    /plugin install dev-kit@nivintw-ai-plugins
+    /plugin install worktree-guard@nivintw-ai-plugins
+    ```
+  </TabItem>
+
+  <TabItem label="Claude Code (local clone)">
+    Point the marketplace at the directory instead of the GitHub repo:
+
+    ```text
+    /plugin marketplace add ~/workspace/nivintw-ai-plugins
+    ```
+
+    Then install plugins the same way as above.
+  </TabItem>
+
+  <TabItem label="Antigravity (local clone)">
+    Clone the repo and point `~/.gemini/config/plugins.json` at its `plugins/` directory
+    (excluding Claude-only `worktree-guard`):
+
+    ```json
+    {
+      "entries": [
+        {
+          "path": "/Users/<you>/workspace/nivintw-ai-plugins/plugins",
+          "exclude": ["worktree-guard"]
+        }
+      ]
+    }
+    ```
+  </TabItem>
+</Tabs>
+
+Once installed, just ask your agent for what you want — the skills activate on their own;
+there's nothing else to configure.

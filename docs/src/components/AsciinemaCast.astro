@@ -1,0 +1,102 @@
+---
+// SPDX-FileCopyrightText: © 2026 Tyler Nivin
+// SPDX-License-Identifier: MIT
+
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+
+interface Props {
+  cast: string;
+  cols?: number;
+  rows?: number;
+  caption?: string;
+  label?: string;
+}
+
+const {
+  cast,
+  cols = 92,
+  rows = 22,
+  caption = "",
+  label = "Recorded terminal cast",
+} = Astro.props;
+
+const relCast = cast.replace(/^\//, "");
+const publicFile = resolve(process.cwd(), "public", relCast);
+if (!existsSync(publicFile)) {
+  throw new Error(`AsciinemaCast: missing public asset "${relCast}" (expected ${publicFile})`);
+}
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const castUrl = `${base}/${relCast}`;
+---
+
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/asciinema-player@3.10.0/dist/bundle/asciinema-player.css"
+/>
+
+<figure class="cast not-content">
+  <div
+    class="cast__player"
+    data-cast={castUrl}
+    data-cols={cols}
+    data-rows={rows}
+    aria-label={label}
+  >
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script
+  is:inline
+  src="https://cdn.jsdelivr.net/npm/asciinema-player@3.10.0/dist/bundle/asciinema-player.min.js"
+></script>
+<script is:inline>
+  (function mountCasts() {
+    function init() {
+      if (typeof window.AsciinemaPlayer === "undefined") return;
+      document.querySelectorAll(".cast__player[data-cast]").forEach((el) => {
+        if (el.dataset.mounted === "1") return;
+        el.dataset.mounted = "1";
+        window.AsciinemaPlayer.create(el.dataset.cast, el, {
+          cols: Number(el.dataset.cols) || 92,
+          rows: Number(el.dataset.rows) || 22,
+          fit: "width",
+          idleTimeLimit: 2,
+          theme: "asciinema",
+        });
+      });
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+  })();
+</script>
+
+<style>
+  .cast {
+    border: 1px solid var(--sl-color-hairline-shade);
+    border-radius: 0.45rem;
+    overflow: hidden;
+    margin: 1.25rem 0;
+    background: var(--sl-color-bg-nav);
+  }
+
+  .cast figcaption {
+    padding: 0.6rem 1rem;
+    border-top: 1px solid var(--sl-color-hairline-shade);
+    color: var(--sl-color-gray-2);
+    font-size: 0.85rem;
+  }
+
+  .cast__player:empty::before {
+    content: "▶ terminal cast — enable JavaScript to play";
+    display: block;
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--sl-color-gray-2);
+  }
+</style>

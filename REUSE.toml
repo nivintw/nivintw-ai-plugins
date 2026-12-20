@@ -11,9 +11,10 @@ path = "**/.gitignore"
 SPDX-FileCopyrightText = "© 2026 Tyler Nivin"
 SPDX-License-Identifier = "MIT"
 
-# The favicon is a graphic asset, not a text file hawkeye can header inline.
+# Static graphic/media assets under docs/public/ and docs/src/assets/ (favicon, SVGs) and
+# generated docs/bun.lock cannot carry inline SPDX headers — licensed here instead.
 [[annotations]]
-path = "docs/assets/favicon.svg"
+path = ["docs/public/**", "docs/src/assets/**", "docs/bun.lock"]
 SPDX-FileCopyrightText = "© 2026 Tyler Nivin"
 SPDX-License-Identifier = "MIT"
 
@@ -48,6 +49,6 @@ SPDX-License-Identifier = "MIT"
 # Markdown is included here (not headered inline by hawkeye) because this project has
 # frontmatter-first markdown where a line-1 SPDX comment would break the YAML.
 [[annotations]]
-path = ["**/*.json", "**/.vscode/*", "**/*.md"]
+path = ["**/*.json", "**/.vscode/*", "**/*.md", "**/*.mdx"]
 SPDX-FileCopyrightText = "© 2026 Tyler Nivin"
 SPDX-License-Identifier = "MIT"

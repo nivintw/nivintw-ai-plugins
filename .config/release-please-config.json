@@ -10,7 +10,7 @@
       "extra-files": [
         { "type": "json", "path": ".claude-plugin/plugin.json", "jsonpath": "$.version" },
         { "type": "json", "path": ".antigravity-plugin/plugin.json", "jsonpath": "$.version" },
-        { "type": "generic", "path": "/docs/versions/castify.js" }
+        { "type": "generic", "path": "/docs/src/data/versions/castify.ts" }
       ]
     },
     "plugins/dev-kit": {
@@ -19,7 +19,7 @@
       "extra-files": [
         { "type": "json", "path": ".claude-plugin/plugin.json", "jsonpath": "$.version" },
         { "type": "json", "path": ".antigravity-plugin/plugin.json", "jsonpath": "$.version" },
-        { "type": "generic", "path": "/docs/versions/dev-kit.js" }
+        { "type": "generic", "path": "/docs/src/data/versions/dev-kit.ts" }
       ]
     },
     "plugins/worktree-guard": {
@@ -27,7 +27,7 @@
       "component": "worktree-guard",
       "extra-files": [
         { "type": "json", "path": ".claude-plugin/plugin.json", "jsonpath": "$.version" },
-        { "type": "generic", "path": "/docs/versions/worktree-guard.js" }
+        { "type": "generic", "path": "/docs/src/data/versions/worktree-guard.ts" }
       ]
     }
   }

@@ -1,0 +1,252 @@
+---
+// SPDX-FileCopyrightText: © 2026 Tyler Nivin
+// SPDX-License-Identifier: MIT
+
+// Hand-built relationship diagram for dev-kit's iterative delivery loop.
+// Styled with Starlight's CSS custom properties so dark and light schemes stay
+// legible automatically without Mermaid link/contrast overrides.
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const href = (slug: string) => `${base}/dev-kit/${slug}/`;
+---
+
+<div class="dk-loop not-content" role="img" aria-label="dev-kit iterative delivery loop">
+  <div class="dk-flow">
+    <a class="dk-node" href={href("handle-task-tracking")}>handle-task-tracking</a>
+    <div class="dk-edge">
+      <span class="dk-line" aria-hidden="true"></span>
+      <span class="dk-cap">track work as issues</span>
+      <span class="dk-line" aria-hidden="true"></span>
+      <span class="dk-arrow" aria-hidden="true">▾</span>
+    </div>
+    <a class="dk-node" href={href("open-work")}>open-work</a>
+    <div class="dk-edge">
+      <span class="dk-line" aria-hidden="true"></span>
+      <span class="dk-cap">pick what's next</span>
+      <span class="dk-line" aria-hidden="true"></span>
+      <span class="dk-arrow" aria-hidden="true">▾</span>
+    </div>
+    <div class="dk-shiprow">
+      <a class="dk-node dk-node--ship" href={href("ship")}>ship</a>
+      <span class="dk-side dk-side--left">
+        <a class="dk-node dk-node--ghost" href={href("handle-task-tracking")}>
+          handle-task-tracking
+        </a>
+        <span class="dk-sidelink">
+          <span class="dk-sidecap">status updates</span>
+          <span class="dk-dash" aria-hidden="true"></span>
+        </span>
+      </span>
+      <span class="dk-side">
+        <span class="dk-sidelink">
+          <span class="dk-sidecap">entry point</span>
+          <span class="dk-dash" aria-hidden="true"></span>
+        </span>
+        <a class="dk-node dk-node--ghost" href={href("land")}>land</a>
+      </span>
+    </div>
+    <span class="dk-drop" aria-hidden="true"></span>
+    <div class="dk-fan">
+      <div class="dk-branch">
+        <span class="dk-cap">review battery</span>
+        <span class="dk-arrow" aria-hidden="true">▾</span>
+        <a class="dk-node" href={href("review-pr")}>review-pr</a>
+      </div>
+      <div class="dk-branch">
+        <span class="dk-cap">refresh docs</span>
+        <span class="dk-arrow" aria-hidden="true">▾</span>
+        <a class="dk-node" href={href("generate-docs")}>generate-docs</a>
+      </div>
+      <div class="dk-branch">
+        <span class="dk-cap">tidy up</span>
+        <span class="dk-arrow" aria-hidden="true">▾</span>
+        <a class="dk-node" href={href("cleanup-locally")}>cleanup-locally</a>
+      </div>
+    </div>
+    <div class="dk-loopnote">↺ then back to open-work for the next item</div>
+  </div>
+</div>
+
+<style>
+  .dk-loop {
+    --dk-line: var(--sl-color-gray-4);
+    overflow-x: auto;
+    margin: 1.5rem 0;
+    padding: 0.75rem 0.25rem;
+  }
+
+  .dk-flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 38rem;
+  }
+
+  .dk-node {
+    font-family: var(--sl-font-mono);
+    font-size: 0.78rem;
+    white-space: nowrap;
+    padding: 0.35rem 0.75rem;
+    background: var(--sl-color-bg-inline-code);
+    border: 1px solid var(--sl-color-hairline-shade);
+    border-radius: 0.25rem;
+    color: var(--sl-color-text);
+    text-decoration: none;
+    transition: color 125ms, border-color 125ms;
+  }
+
+  .dk-node:hover,
+  .dk-node:focus {
+    color: var(--sl-color-text-accent);
+    border-color: var(--sl-color-text-accent);
+    text-decoration: none;
+  }
+
+  .dk-node:focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: 2px;
+  }
+
+  .dk-node--ship {
+    font-weight: 700;
+    padding: 0.45rem 1.35rem;
+    border-color: var(--sl-color-text-accent);
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-text);
+  }
+
+  .dk-node--ghost {
+    border: 1px dashed var(--sl-color-gray-4);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-gray-2);
+  }
+
+  .dk-edge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .dk-line {
+    width: 1px;
+    height: 0.6rem;
+    background: var(--dk-line);
+  }
+
+  .dk-cap {
+    font-size: 0.72rem;
+    line-height: 1.4;
+    padding: 0.1rem 0.4rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .dk-arrow {
+    font-size: 0.6rem;
+    line-height: 1;
+    margin: -0.05rem 0 0.05rem;
+    color: var(--dk-line);
+  }
+
+  .dk-shiprow {
+    position: relative;
+    z-index: 0;
+    margin: 0.15rem 0;
+  }
+
+  .dk-side {
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+  }
+
+  .dk-side--left {
+    left: auto;
+    right: 50%;
+  }
+
+  .dk-sidelink {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .dk-sidecap {
+    position: absolute;
+    bottom: calc(50% + 0.3rem);
+    left: 50%;
+    transform: translateX(calc(-50% + 1.45rem));
+    white-space: nowrap;
+    font-size: 0.68rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .dk-side--left .dk-sidecap {
+    transform: translateX(calc(-50% - 1.45rem));
+  }
+
+  .dk-dash {
+    width: 7.8rem;
+    border-top: 1px dashed var(--dk-line);
+  }
+
+  .dk-drop {
+    display: block;
+    width: 1px;
+    height: 0.85rem;
+    background: var(--dk-line);
+  }
+
+  .dk-fan {
+    display: flex;
+  }
+
+  .dk-branch {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.6rem 1rem 0;
+  }
+
+  .dk-branch::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 1px;
+    height: 0.6rem;
+    background: var(--dk-line);
+  }
+
+  .dk-branch::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--dk-line);
+  }
+
+  .dk-branch:first-child::after {
+    left: 50%;
+  }
+
+  .dk-branch:last-child::after {
+    right: 50%;
+  }
+
+  .dk-branch .dk-cap {
+    padding-bottom: 0.05rem;
+  }
+
+  .dk-loopnote {
+    margin-top: 0.75rem;
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--sl-color-gray-2);
+  }
+</style>

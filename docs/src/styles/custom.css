@@ -1,0 +1,36 @@
+/*
+ * SPDX-FileCopyrightText: © 2026 Tyler Nivin
+ * SPDX-License-Identifier: MIT
+ */
+
+/* Prevent long inline code tokens (skill paths, flags) from overflowing narrow viewports,
+   while keeping single-token command names in the first table column unbroken. */
+.sl-markdown-content code {
+  overflow-wrap: anywhere;
+}
+
+.sl-markdown-content table td:first-child code {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+/* Keep the last card in an odd 2-column CardGrid spanning cleanly across the row. */
+@media (min-width: 50rem) {
+  .card-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Compact inline plugin version pill rendered by <PluginVersion />. */
+.plugin-version {
+  display: inline-block;
+  font-family: var(--sl-font-mono);
+  font-size: 0.78em;
+  line-height: 1.3;
+  padding: 0.1em 0.5em;
+  border-radius: 999px;
+  border: 1px solid var(--sl-color-hairline-shade);
+  background: var(--sl-color-bg-inline-code);
+  color: var(--sl-color-gray-2);
+  vertical-align: middle;
+}
