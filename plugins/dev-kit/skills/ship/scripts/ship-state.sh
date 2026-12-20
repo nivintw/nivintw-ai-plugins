@@ -109,23 +109,23 @@ resolve_pair() {
 }
 
 atomic_write_from_stdin() {
-  local target="$1" dir tmp
+  local target="$1" dir
   [ ! -L "$target" ] || die "refusing to overwrite symlink: $target"
   dir="$(dirname -- "$target")"
-  tmp="$(mktemp "${dir}/.tmp.XXXXXX")"
-  trap 'rm -f "${tmp:-}"' RETURN
-  chmod 600 "$tmp"
-  cat >"$tmp"
-  mv -f "$tmp" "$target"
-  tmp=""
+  (
+    tmp="$(mktemp "${dir}/.tmp.XXXXXX")"
+    trap 'rm -f -- "${tmp:-}"' EXIT
+    chmod 600 "$tmp"
+    cat >"$tmp"
+    mv -f -- "$tmp" "$target"
+    tmp=""
+  )
 }
 
 init_state_dir() {
   ensure_root "$RESOLVED_ROOT"
   [ ! -L "$RESOLVED_DIR" ] || die "refusing to use symlinked state dir: $RESOLVED_DIR"
-  if [ ! -d "$RESOLVED_DIR" ]; then
-    mkdir -m 700 "$RESOLVED_DIR"
-  fi
+  mkdir -m 700 "$RESOLVED_DIR" 2>/dev/null || [ -d "$RESOLVED_DIR" ]
   [ ! -L "$RESOLVED_DIR" ] && [ -d "$RESOLVED_DIR" ] && [ -O "$RESOLVED_DIR" ] ||
     die "unsafe state dir: $RESOLVED_DIR"
   chmod 700 "$RESOLVED_DIR"
@@ -288,13 +288,13 @@ cmd_clear() {
     esac
   done
   resolve_pair "$cwd"
-  if [ -d "$RESOLVED_DIR" ] && [ ! -L "$RESOLVED_DIR" ]; then
-    rm -rf "$RESOLVED_DIR"
+  if [ -d "$RESOLVED_DIR" ] && [ ! -L "$RESOLVED_DIR" ] && [ -O "$RESOLVED_DIR" ]; then
+    rm -rf -- "$RESOLVED_DIR"
   fi
 }
 
 cmd_prune() {
-  local dry_run=0 repo_filter="" root entry recorded
+  local dry_run=0 has_repo_filter=0 repo_filter="" root entry name recorded
   while [ "$#" -gt 0 ]; do
     case "$1" in
     -n | --dry-run)
@@ -303,6 +303,7 @@ cmd_prune() {
       ;;
     --repo)
       [ "$#" -ge 2 ] || die "--repo requires a git-common-dir path"
+      has_repo_filter=1
       repo_filter="$2"
       shift 2
       ;;
@@ -314,19 +315,27 @@ cmd_prune() {
   [ -e "$root" ] || [ -L "$root" ] || exit 0
   validate_existing_root "$root"
 
-  if [ -n "$repo_filter" ] && [ -d "$repo_filter" ]; then
-    repo_filter="$(cd -- "$repo_filter" && pwd -P)"
+  if [ "$has_repo_filter" = 1 ]; then
+    if [ -d "$repo_filter" ]; then
+      repo_filter="$(cd -- "$repo_filter" && pwd -P)"
+    fi
+    repo_filter="${repo_filter%/}"
+    [ -n "$repo_filter" ] || die "--repo cannot be filesystem root or empty"
   fi
-  repo_filter="${repo_filter%/}"
 
   shopt -s nullglob
   for entry in "$root"/*; do
     [ ! -L "$entry" ] && [ -d "$entry" ] && [ -O "$entry" ] || continue
+    name="$(basename -- "$entry")"
+    [[ "$name" =~ ^[0-9a-f]{64}$ ]] || continue
     [ -f "$entry/gitdir" ] && [ ! -L "$entry/gitdir" ] || continue
     IFS= read -r recorded <"$entry/gitdir" || true
-    [ -n "$recorded" ] || continue
+    case "$recorded" in
+    /*) ;;
+    *) continue ;;
+    esac
 
-    if [ -n "$repo_filter" ]; then
+    if [ "$has_repo_filter" = 1 ]; then
       case "$recorded" in
       "$repo_filter" | "$repo_filter"/*) ;;
       *) continue ;;
@@ -337,7 +346,7 @@ cmd_prune() {
       if [ "$dry_run" = 1 ]; then
         printf '[dry-run] would prune orphaned ship state: %s (gitdir gone: %s)\n' "$entry" "$recorded"
       else
-        rm -rf "$entry"
+        rm -rf -- "$entry"
         printf 'Pruned orphaned ship state: %s (gitdir gone: %s)\n' "$entry" "$recorded"
       fi
     fi

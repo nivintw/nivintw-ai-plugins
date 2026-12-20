@@ -73,7 +73,7 @@ relative path that walks out of the worktree is caught too — while
 leaving the worktree's own files writable. It's inert
 unless you're in a worktree, and fail-open on any error, so it can't get in your way
 elsewhere. A natural companion to `/dev-kit:ship`, which works inside worktrees (and whose
-run state, kept in the worktree's own git dir, the guard knows to allow).
+run state lives outside the repo under `/tmp/dev-kit-ship-<uid>/`).
 
 ## Install
 

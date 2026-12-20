@@ -258,14 +258,14 @@ while IFS=$'\t' read -r wt branch; do
 
   if [ "$DRY_RUN" = 1 ]; then
     echo "[dry-run] would remove merged worktree: $wt [$branch]"
-    if [ -n "$wt_state_dir" ] && [ -d "$wt_state_dir" ]; then
+    if [ -n "$wt_state_dir" ] && [ -d "$wt_state_dir" ] && [ ! -L "$wt_state_dir" ] && [ -O "$wt_state_dir" ]; then
       echo "[dry-run] would remove ship state for worktree: $wt_state_dir"
     fi
     removed_wt=$((removed_wt + 1))
   elif git worktree remove "$wt"; then
     echo "Removed merged worktree: $wt [$branch]"
-    if [ -n "$wt_state_dir" ] && [ -d "$wt_state_dir" ] && [ ! -L "$wt_state_dir" ]; then
-      rm -rf "$wt_state_dir"
+    if [ -n "$wt_state_dir" ] && [ -d "$wt_state_dir" ] && [ ! -L "$wt_state_dir" ] && [ -O "$wt_state_dir" ]; then
+      rm -rf -- "$wt_state_dir"
     fi
     removed_wt=$((removed_wt + 1))
   else

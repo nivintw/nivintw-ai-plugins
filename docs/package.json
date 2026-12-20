@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.3",
+    "asciinema-player": "^3.10.0",
     "astro": "^7.5.2",
     "sharp": "^0.35.6"
   }

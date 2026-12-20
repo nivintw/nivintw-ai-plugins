@@ -38,8 +38,10 @@ setup() {
 }
 
 @test "every <PluginVersion name=...> usage has a matching versions/<name>.ts module" {
-  shopt -s nullglob globstar
-  local pages=("$ROOT"/docs/src/content/docs/**/*.md "$ROOT"/docs/src/content/docs/**/*.mdx)
+  local pages=()
+  while IFS= read -r p; do
+    [ -n "$p" ] && pages+=("$p")
+  done < <(find "$ROOT/docs/src/content/docs" -type f \( -name '*.md' -o -name '*.mdx' \) | sort)
   [ "${#pages[@]}" -gt 0 ]
 
   local all_names=""
