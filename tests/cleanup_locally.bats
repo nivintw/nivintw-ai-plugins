@@ -12,6 +12,8 @@
 setup() {
   SANDBOX="$(mktemp -d)"
   SCRIPT="$BATS_TEST_DIRNAME/../plugins/dev-kit/skills/cleanup-locally/scripts/cleanup-locally.sh"
+  SHIP_STATE="$BATS_TEST_DIRNAME/../plugins/dev-kit/skills/ship/scripts/ship-state.sh"
+  export DEV_KIT_SHIP_STATE_ROOT="$SANDBOX/ship-state"
   REMOTE="$SANDBOX/remote.git"
   REPO="$SANDBOX/repo"
   export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com
@@ -425,4 +427,44 @@ merged_live_remote_branch() {
   [[ "$output" == *"would delete merged remote branch: origin/feature-x"* ]]
   # still there after a dry run
   git -C "$REMOTE" rev-parse --verify --quiet refs/heads/feature-x
+}
+
+@test "removes ship state when pruning a merged worktree and prunes orphaned ship state" {
+  # Create a merged worktree under .claude/worktrees/ with active ship state
+  local wt="$REPO/.claude/worktrees/merged-wt"
+  mkdir -p "$REPO/.claude/worktrees"
+  git worktree add -q -b merged-wt "$wt" main
+  bash "$SHIP_STATE" set-state "done" --cwd "$wt"
+  local wt_state_dir
+  wt_state_dir="$(bash "$SHIP_STATE" dir --cwd "$wt")"
+  [ -d "$wt_state_dir" ]
+
+  # Also create a second worktree, arm ship state, then remove it manually so its state is orphaned
+  local orphan_wt="$SANDBOX/manual-wt"
+  git worktree add -q -b manual-wt "$orphan_wt" main
+  bash "$SHIP_STATE" set-state "phase-3-implement" --cwd "$orphan_wt"
+  local orphan_state_dir
+  orphan_state_dir="$(bash "$SHIP_STATE" dir --cwd "$orphan_wt")"
+  git worktree remove "$orphan_wt"
+  git branch -q -D manual-wt
+
+  # Primary checkout's own state must stay intact
+  bash "$SHIP_STATE" set-state "gate:plan-signoff" --cwd "$REPO"
+  local main_state_dir
+  main_state_dir="$(bash "$SHIP_STATE" dir --cwd "$REPO")"
+
+  # Dry-run reports both without deleting either
+  run "$SCRIPT" --dry-run
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"[dry-run] would remove ship state for worktree: $wt_state_dir"* ]]
+  [[ "$output" == *"[dry-run] would prune orphaned ship state: $orphan_state_dir"* ]]
+  [ -d "$wt_state_dir" ]
+  [ -d "$orphan_state_dir" ]
+
+  # Real run clears both worktree states and preserves primary checkout's state
+  run "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ ! -d "$wt_state_dir" ]
+  [ ! -d "$orphan_state_dir" ]
+  [ -d "$main_state_dir" ]
 }

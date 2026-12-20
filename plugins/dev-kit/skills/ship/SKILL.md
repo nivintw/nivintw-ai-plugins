@@ -37,14 +37,21 @@ reconcile pass, kept cheap and scoped to the issues in play — so a stale `stat
 
 ## Phase 0 — Continuity setup (do this first, maintain throughout)
 
-Maintain two files under **`"$(git rev-parse --git-dir)/ship/"`** (inside the git dir, so
-they are uncommittable by construction and need no `.gitignore` entry):
+Maintain two per-worktree continuity files via the shared **`ship-state.sh`** helper
+([`scripts/ship-state.sh`](scripts/ship-state.sh), resolved from `${CLAUDE_PLUGIN_ROOT}/skills/ship/scripts/ship-state.sh`
+on Claude Code or the directory containing this `SKILL.md` on Antigravity). State lives
+under **`/tmp/dev-kit-ship-$(id -u)/<sha256-of-canonical-gitdir>/`** — uncommittable by
+construction, sandbox-writable on both Claude Code and Antigravity without `.git/` prompts,
+and strictly isolated 1:1 per worktree so parallel agent sessions in the same repo never
+collide:
 
-- **`progress.md`** — the plan, decisions made, what's done, and what's next, updated at
-  **every phase boundary**. Re-read it after context compaction to resume losslessly; advise
-  the user at long phase boundaries when it's a good moment to compact context.
-- **`state`** — a one-line token read by the dev-kit **Stop hook** (`hooks/ship-continue.sh`)
-  to prevent yielding mid-run after a delegated sub-skill hands back:
+- **`progress.md`** (`ship-state.sh write-progress` / `read-progress`) — the plan, decisions
+  made, what's done, and what's next, updated at **every phase boundary**. Re-read it after
+  context compaction to resume losslessly; advise the user at long phase boundaries when
+  it's a good moment to compact context.
+- **`state`** (`ship-state.sh set-state <token>` / `get-state`) — a one-line token read by
+  the dev-kit **Stop hook** (`hooks/ship-continue.sh`) to prevent yielding mid-run after a
+  delegated sub-skill hands back:
   - `phase-*` (e.g. `phase-3-implement`, `phase-6-review`) — active phase, set **only inside
     the worktree** (Phase 2 onward) and bumped at every boundary.
   - `gate:plan-signoff` — parked awaiting plan sign-off in Phase 1.
@@ -54,9 +61,10 @@ they are uncommittable by construction and need no `.gitignore` entry):
   - `done` — handed off (Phase 8) or merged and cleaned up (`land`).
 
 The hook blocks/continues **only** on `phase-*`; every other value falls through to allow.
-Because entering a worktree in Phase 2 switches `$(git rev-parse --git-dir)` to the
-worktree's own git dir, re-establish both files there right after entering. Full continuity
-and worktree rules: [`reference/continuity-and-worktrees.md`](reference/continuity-and-worktrees.md).
+Because entering a worktree in Phase 2 switches the resolved git dir to the worktree's own
+git dir, re-establish `progress.md` and `state` there via `ship-state.sh` right after
+entering. Full continuity and worktree rules:
+[`reference/continuity-and-worktrees.md`](reference/continuity-and-worktrees.md).
 
 ## Phase 1 — Plan (the plan itself is never skipped; the sign-off is conditional)
 
@@ -96,8 +104,9 @@ primary checkout.
   `git worktree add -b <type>/<short-name> <path> <default-branch>` (or use an already
   isolated feature-branch workspace).
 - Right after entering, confirm the real branch name (`git branch --show-current`),
-  re-establish `ship/progress.md` and `ship/state` under the worktree's own git dir, and arm
-  your first active `phase-*` token (e.g. `phase-2-worktree`).
+  re-establish `progress.md` and `state` for the worktree via `ship-state.sh` (pass
+  `--cwd <worktree-path>` when running commands from outside it), and arm your first active
+  `phase-*` token (e.g. `phase-2-worktree`).
 - Never nest worktrees; leave the worktree in place at hand-off (teardown happens
   post-merge). See [`reference/continuity-and-worktrees.md`](reference/continuity-and-worktrees.md)
   for base-ref checks, abort teardown, and Claude Code's optional `worktree-guard` companion.
@@ -246,9 +255,9 @@ Once merged (either by `land` or when the human says "merged"):
    `ExitWorktree({ action: "keep" })` — never `action: "remove"` before refreshing the
    default branch, or squash-merged commits look unmerged).
 2. From the primary checkout, run the **`cleanup-locally`** skill. It updates the default
-   branch first, then removes the now-merged worktree (taking `ship/progress.md` and
-   `ship/state` with it) and prunes the merged branch. If it keeps a worktree or branch,
-   surface *why* — never force-delete.
+   branch first, then removes the now-merged worktree (clearing its `ship-state.sh` state
+   directory and pruning any orphaned ship state for this repo) and prunes the merged branch.
+   If it keeps a worktree or branch, surface *why* — never force-delete.
 3. Reconcile the tracking issue(s) via **`handle-task-tracking`**: verify the issue closed
    and clear any stale `status:in-*` label so `open-work` never misreads finished work as in
    flight.
@@ -275,5 +284,5 @@ Once merged (either by `land` or when the human says "merged"):
   working tree and branch commits and reconcile to their edits rather than overwriting them.
 - If an optional delegated skill or tool isn't installed or is denied, note the gap and
   continue — don't fail the whole ship over a missing optional step.
-- Keep `"$(git rev-parse --git-dir)/ship/progress.md"` and its `state` sibling current —
-  `progress.md` is the compaction resume point and `state` is what the Stop hook reads.
+- Keep the worktree's `progress.md` and `state` current via `ship-state.sh` — `progress.md`
+  is the compaction resume point and `state` is what the Stop hook reads.

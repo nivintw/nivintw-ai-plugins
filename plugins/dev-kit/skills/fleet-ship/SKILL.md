@@ -84,7 +84,7 @@ actually new in that repo.
 
 A cross-repo batch must survive **worktree teardown** (each repo's worktree is torn down as its
 PR lands) and run **from any cwd** (it spans repos, so it can't key off one repo's git dir the
-way `ship` keys its per-repo `state` to `$(git rev-parse --git-dir)/ship/`). That pushes any
+way `ship` keys its per-worktree `state` via `ship-state.sh` off `git rev-parse --absolute-git-dir`). That pushes any
 continuation gate toward **user-global** scope (e.g. under `~/.claude` or `~/.gemini`) — and **user-global
 scope IS the collision surface.**
 

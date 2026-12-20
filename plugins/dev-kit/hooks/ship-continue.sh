@@ -83,12 +83,12 @@ fi
 # from an explicit payload `.cwd`.
 [ -n "$cwd" ] || allow
 
-# Resolve the absolute git dir for the session's working directory. Not a repo → no ship run.
-gitdir="$(git -C "$cwd" rev-parse --absolute-git-dir 2>/dev/null || true)"
-[ -n "$gitdir" ] || allow
-
-state_file="$gitdir/ship/state"
-[ -f "$state_file" ] || allow # no active ship run
+# Resolve the per-worktree continuity state via the shared `ship-state.sh` helper (keyed by
+# a hash of the canonical absolute git dir under `/tmp/dev-kit-ship-<uid>/`). Not a git
+# repo, missing helper, missing hash tool, or missing state file → fail open (allow).
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+state_helper="$script_dir/../skills/ship/scripts/ship-state.sh"
+[ -r "$state_helper" ] || allow
 
 # The token is the first non-empty line, whitespace-stripped. Block ONLY on an explicit
 # active-phase token (`phase-*`); every other value — blank, `done`, any `gate:*`, any
@@ -98,14 +98,17 @@ state_file="$gitdir/ship/state"
 # This vocabulary (`phase-*` active; `gate:*` parked at a human gate; `waiting:*` parked on an
 # async external event like CI or Copilot; `done` done) is the contract documented in
 # plugins/dev-kit/skills/ship/SKILL.md (Phase 0); keep the two in sync.
-state="$(grep -m1 -v '^[[:space:]]*$' "$state_file" 2>/dev/null | tr -d '[:space:]' || true)"
+state="$(bash "$state_helper" get-state --cwd "$cwd" 2>/dev/null || true)"
 case "$state" in
 phase-*) : ;; # active phase → fall through to block/continue
 *) allow ;;   # gate:*, waiting:*, done, blank, stale, typo → fail safe
 esac
 
+state_dir="$(bash "$state_helper" dir --cwd "$cwd" 2>/dev/null || true)"
+state_file="${state_dir:+$state_dir/state}"
+
 # An active phase is named: steer the agent back into the workflow.
-reason="A ship run is mid-flight (state: ${state}). A delegated sub-skill's return is a hand-back, NOT a stopping point — synthesize its output and continue to the next phase. If you are genuinely at a stopping point — plan sign-off, hand-off, or surfacing an unrecoverable blocker to the human — set the run's state to 'gate:plan-signoff' or 'done' (in ${state_file}) and stop again. If no ship run is active, that file is stale — remove it and stop again."
+reason="A ship run is mid-flight (state: ${state}). A delegated sub-skill's return is a hand-back, NOT a stopping point — synthesize its output and continue to the next phase. If you are genuinely at a stopping point — plan sign-off, hand-off, or surfacing an unrecoverable blocker to the human — set the run's state to 'gate:plan-signoff' or 'done' (via ship-state.sh set-state done; state file: ${state_file}) and stop again. If no ship run is active, clear the stale state (ship-state.sh clear) and stop again."
 
 decision="block"
 [ "$format" = "agy" ] && decision="continue"
