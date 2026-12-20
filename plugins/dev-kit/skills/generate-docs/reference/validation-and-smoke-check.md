@@ -1,78 +1,77 @@
-# Stage 4 — MkDocs build and browser smoke check
+# Stage 4 — Starlight build and browser smoke check
 
-Detailed validation procedure for `generate-docs` Stage 4: building the MkDocs site locally,
-exercising it in a real browser over `file://`, and avoiding known MkDocs Material traps.
+Detailed validation procedure for `generate-docs` Stage 4: running static checks, building
+the Starlight site with `mise` + Bun, and exercising the built `docs/dist/` output in a real
+browser under its configured `base` path.
 
-## Building the site with `mkdocs build --strict`
+## 1. Static validation (`check_docs.py`)
 
-`check_docs.py` catches broken links, missing anchors, and orphaned pages *statically*
-against Markdown source, but only a real build catches broken `nav:` references, plugin
-misconfigurations, or assets that fail once MkDocs processes them:
-
-```bash
-uvx --with mkdocs-material mkdocs build --strict -d /tmp/mkdocs-build-check
-```
-
-That bare form only works when `mkdocs.yml`'s `plugins:` list is just `search`. Read
-`mkdocs.yml` first — for every other plugin entry, add a matching `--with <package>`, and
-don't assume the plugin ID and PyPI package share a name (e.g. `git-revision-date-localized`
-ships in `mkdocs-git-revision-date-localized-plugin`). For a fleet docs site using Material
-imaging, git dates, and llms.txt:
+Run the fast offline pre-check first:
 
 ```bash
-uvx --with "mkdocs-material[imaging]" \
-  --with mkdocs-git-revision-date-localized-plugin \
-  --with mkdocs-llmstxt \
-  mkdocs build --strict -d /tmp/mkdocs-build-check
+uv run <path-to-this-skill>/scripts/check_docs.py .
 ```
 
-`[imaging]` (not bare `mkdocs-material`) is required by Material's `social` plugin for
-cairosvg/Pillow — and `social` also needs native cairo/freetype libraries that don't reliably
-load via Homebrew on macOS. Expect `social` to build cleanly in Linux CI rather than locally,
-and don't treat that macOS native-lib quirk as a local-verification failure.
+This verifies line-1 YAML frontmatter + `title`, case-sensitive internal links and asset
+paths, base-path discipline (catching bare `/...` links when `base: "/<repo>"` is set),
+anchor fragments, and `sidebar` completeness. Fix every violation before building.
 
-`--strict` turns MkDocs' own warnings (broken `nav:` entries, unresolved cross-references)
-into a hard failure.
+## 2. Production build (`mise run docs:build`)
 
-## Browser smoke check over `file://`
+Only a real Astro build verifies MDX compilation, component imports, Starlight content
+collection schemas, Pagefind search indexing, and asset bundling:
 
-Smoke-check the **built** output (not raw Markdown) from a `file://` path with no server,
-using the available Playwright tooling (Playwright MCP browser tools or the Playwright CLI).
+```bash
+bun install --cwd docs --frozen-lockfile
+mise run docs:build
+```
+
+(Equivalently `bun --cwd docs run build` with `ASTRO_TELEMETRY_DISABLED=1` if `mise` is not
+on PATH.) A non-zero exit is a hard blocker — fix the underlying issue and rebuild.
+
+## 3. Browser smoke check over HTTP under `base`
+
+Serve the built `docs/dist/` over local HTTP using `astro preview` (never `file://` —
+Starlight sites configured with `base: "/<repo>"` resolve root-relative assets and Pagefind
+indexes under `/<repo>/`, which only works over HTTP):
+
+```bash
+mise run docs:preview -- --host 127.0.0.1 --port 4321
+```
+
+(Or `bun --cwd docs run preview -- --host 127.0.0.1 --port 4321`.) Navigate Playwright to
+`http://127.0.0.1:4321/<repo>/` (matching `base` in `docs/astro.config.mjs`) — exercising
+the site **under its real Pages base path** catches the classic footgun where assets work at
+`/` locally but 404 once deployed to `https://<owner>.github.io/<repo>/`.
 
 Route the mechanical checks (first three bullets below) to a **cheap tier or subagent**; keep
 the **pixel-judgment** check on the driver (judging rendering across both color schemes needs
 a capable vision model).
 
-- **Pages load.** Navigate to the built `index.html` and each key per-topic page it links;
-  confirm each renders content, not a blank page or error.
-- **Assets and embeds resolve.** Inspect browser network requests and console messages for
-  failed loads — over `file://` a missing local asset surfaces as `ERR_FILE_NOT_FOUND`, not
-  HTTP 404. Theme CSS/JS, search, and embedded media (e.g. asciinema casts) must actually
-  load.
-- **Interact with anything interactive.** Click every content tab (confirm content swaps),
-  click any embedded player's Play control, and click through an instant-nav transition (a
-  real link click, not a fresh navigate) then re-check the console — hydration scripts that
-  only run on initial load or cast asset paths that break under MkDocs directory URLs only
-  surface when interacted with.
-- **Judge rendering by painted pixels, in both color schemes.** Capture real screenshots and
-  inspect them — `getComputedStyle` can probe the wrong element in a cascade (e.g. an
-  anchor's inherited link color beating a declared text color). When the theme ships a
-  light/dark toggle, verify styled components in **both** schemes, paying special attention to
-  the default scheme every new visitor sees. If the user says something looks wrong, their
-  eyes are ground truth — reproduce what they see before arguing with instruments.
+- **Pages load.** Navigate to `http://127.0.0.1:4321/<repo>/` and each key per-topic page it
+  links; confirm every page returns HTTP 200 and renders real content, not a blank screen or
+  404.
+- **Assets, search, and embeds resolve.** Inspect browser network requests and console
+  messages for failed loads (HTTP ≥400) or uncaught runtime errors. Stylesheets, favicon,
+  Pagefind assets, custom components, and embedded media (e.g. asciinema casts) must load
+  cleanly under `/<repo>/`.
+- **Interact with anything interactive.** Click every `<Tabs>` control (confirm panel
+  content swaps), click links inside custom diagrams/cards, click through sidebar links, and
+  trigger any embedded player's Play control — then re-check console and network logs.
+- **Judge rendering by painted pixels, in both color schemes.** Capture real screenshots in
+  both **dark** and **light** schemes (toggling Starlight's theme selector or emulating color
+  scheme) and inspect them visually. `getComputedStyle` can probe the wrong element in a
+  cascade; painted pixels catch contrast issues, clipped cards, broken borders, and diagram
+  overflow immediately. If the user says something looks wrong, their eyes are ground truth —
+  reproduce what they see before arguing with instruments.
 
-## Known MkDocs Material trap: `docs/404.md`
-
-Material registers `404.html` as a "static template" rendered directly from the theme, not
-from `docs/404.md` — a `docs/404.md` builds without error and its output is silently
-overwritten. A custom 404 page requires a theme override (`theme.custom_dir` +
-`overrides/404.html`, extending `main.html`), not a docs page.
+Tear down the preview server when finished.
 
 ## Blockers and graceful fallback
 
-A blank page, failed asset load, missing embed, or broken interactive control is a **hand-off
-blocker**: fix the source and rebuild. This is a **load and interaction smoke check, not
-visual regression** — confirm pages, assets, and interactions work; don't diff pixels. If no
-Playwright tooling is available, say so and fall back to the static check + `mkdocs build
---strict` rather than skipping silently; if `uvx`/network access is unavailable, say so and
-fall back to the static check alone.
+A failed build, blank page, HTTP 404 asset/link, broken base path, console error, or broken
+interactive control is a **hand-off blocker**: fix the source and rebuild. This is a **load
+and interaction smoke check, not visual regression** — confirm pages, assets, layout, and
+interactions work; don't diff pixels. If Playwright is unavailable, state that explicitly and
+fall back to `check_docs.py` + `mise run docs:build` rather than skipping silently; if `bun`
+is unavailable in the environment, state that and fall back to `check_docs.py`.

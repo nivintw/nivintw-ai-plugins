@@ -1,70 +1,71 @@
 # Structural tools and page-anatomy playbook
 
-Detailed guidance for choosing MkDocs Material structural tools, splitting large references,
-and keeping markdown auto-fixers from damaging docs structure. Consulted by `generate-docs`
-whenever authoring or restructuring pages.
+Detailed guidance for choosing Astro Starlight and MDX structural tools, splitting large
+references, and keeping markdown linters from damaging docs structure. Consulted by
+`generate-docs` whenever authoring or restructuring pages.
 
 ## Structural tools
 
-Material ships far more than paragraphs, tables, and admonitions — reach for the tool that
-matches the content's actual shape, not the one that's easiest to default to. Each earns its
-place with a concrete need already present in the content; don't add one speculatively.
+Starlight ships rich built-in components alongside full Astro/MDX support — reach for the
+tool that matches the content's actual shape, not the one that's easiest to default to. Each
+earns its place with a concrete need already present in the content; don't add one
+speculatively. Use `.md` for straightforward prose/tables/asides and `.mdx` when a page
+imports Starlight or custom Astro components.
 
-- **Grid cards** (`<div class="grid cards" markdown>` + `attr_list`) — a set of peer items
-  each worth a glance and a link (a landing page's list of plugins/modules/packages) reads
-  far better as a card grid with a one-line blurb each than a bulleted list. Needs
-  `attr_list` + `md_in_html` in `markdown_extensions`. Two finish details users notice:
-  make the **whole card** the click target, not just the title text (stretched-link pattern:
-  the title link grows an `::after` overlay with the card as positioned ancestor; other links
-  in the card stay clickable above it via `z-index`), and when the item count leaves a dead
-  cell in the grid (3 cards, 2 columns), let the last card span the row
-  (`li:last-child:nth-child(odd) { grid-column: 1 / -1 }`) so the block closes cleanly.
-- **Content tabs** (`=== "label"`, `pymdownx.tabbed` with `alternate_style: true`) — when a
-  reader picks exactly one of several equivalent paths (marketplace install vs. local clone;
-  per-OS commands), tabs let them see their own path without scanning past the others.
-  **Real footgun:** tab content nests like a list continuation (4-space indent) — a linter
-  that doesn't know this convention (rumdl's `MD046`, in this fleet) will "fix" the
-  indentation by wrapping the tab's prose in stray fences, destroying the structure. If the
-  repo's markdown linter flags this, suppress it per-file (`per-file-ignores`), not by
-  breaking the tab markup.
-- **A relationship diagram (hand-built HTML/CSS, not Mermaid)** — when several
+- **Card grids** (`<CardGrid>`, `<Card>`, `<LinkCard>` from `@astrojs/starlight/components`)
+  — a set of peer items each worth a glance and a link (a landing page's list of plugins,
+  modules, or packages) reads far better as a card grid with a concise blurb each than a
+  bulleted list. Use `<LinkCard>` when the entire card navigates to one destination (making
+  the whole card the click target automatically); use `<Card title="..." icon="...">` when a
+  card carries richer body content or multiple links. When an odd number of cards sits in a
+  2-column grid, keep visual balance (e.g. a subtle custom CSS rule or `stagger` only when
+  intentional).
+- **Content tabs** (`<Tabs>` + `<TabItem label="...">` from `@astrojs/starlight/components`)
+  — when a reader picks exactly one of several equivalent paths (install method, harness,
+  per-OS commands), tabs let them see their own path without scanning past the others. Add
+  `syncKey="..."` when the same choice repeats across pages (e.g. harness or OS).
+- **A relationship diagram (hand-built Astro component, not Mermaid)** — when several
   commands/components delegate to, feed into, or gate each other (an orchestrator calling
   sub-skills, a pipeline of stages), *that relationship is the actual point* and prose alone
-  under-sells it. For small graphs (≲10 nodes), **hand-build the diagram as HTML/CSS styled
-  from the theme's own CSS custom properties** rather than reaching for Mermaid: Mermaid
-  `click` directives wrap node labels in `<a>` so the site's link color overrides declared
-  text color, edge labels hardcode a light background while inheriting page text color
-  (illegible in dark schemes), and Material force-shrinks wide SVGs. A hand-built component
-  uses theme CSS variables (working in both color schemes automatically), at most one
-  accent-emphasized node (the orchestrator), real links, border/pseudo-element connectors,
-  and `overflow-x: auto` for narrow screens. Reserve Mermaid for genuinely large graphs where
-  auto-layout is unavoidable — and never combine `click` directives with colored `classDef`
-  fills. Always draw from what the code actually does, never an idealized architecture.
-- **Icons** (`pymdownx.emoji` scoped to Material's own `material.extensions.emoji` index —
-  `:material-*:`/`:octicons-*:` glyphs, never literal emoji faces) — use to aid scanning a
-  card grid or nav tree, not to decorate standalone headings.
+  under-sells it. For small graphs (≲10 nodes), **hand-build the diagram as a scoped Astro
+  component (`docs/src/components/<Name>.astro`) styled with Starlight's CSS custom
+  properties** (`--sl-color-bg-nav`, `--sl-color-hairline`, `--sl-color-text`,
+  `--sl-color-accent`, `--sl-color-accent-low`, `--sl-color-gray-*`) rather than reaching for
+  Mermaid: Mermaid `click` directives override text color with anchor styles, edge labels can
+  turn illegible in dark mode, and wide SVGs shrink poorly. A hand-built Astro component
+  respects light and dark themes automatically, uses at most one accent-emphasized node (the
+  orchestrator), builds real links prefixed with `import.meta.env.BASE_URL`, uses clean
+  border/connector geometry, and wraps in `overflow-x: auto` for narrow viewports. Reserve
+  Mermaid for genuinely large graphs where auto-layout is unavoidable. Always draw from what
+  the code actually does, never an idealized architecture.
+- **Icons** (`<Icon name="..." />` from `@astrojs/starlight/components`, or `<Card icon="...">`)
+  — use Starlight's built-in icon set to aid scanning cards and callouts, never decorative
+  emoji faces on standalone headings.
 - **Tables** — comparing several peers across the same few dimensions (command name +
-  one-liner, feature matrix). Don't use a table for a flowing narrative.
-- **Admonitions** (`!!! note`/`!!! tip`, `??? note` for collapsible) — a caveat, design
-  rationale, or aside that would otherwise interrupt the main narrative. Not a substitute for
-  explaining the main content well.
+  one-liner, feature matrix, credential-to-capability map). Don't use a table for a flowing
+  narrative.
+- **Asides** (`:::note`, `:::tip`, `:::caution`, `:::danger`, with optional `[Custom Title]`)
+  — built into Starlight Markdown and MDX with zero imports. Use for a caveat, design
+  rationale, or gotcha that would otherwise interrupt the main narrative. Not a substitute
+  for explaining the main content well.
+- **Dynamic build-time data components** — for facts that change on release (e.g. plugin
+  versions tracked by release-please), prefer a tiny zero-JS `.astro` component importing a
+  typed data module (`docs/src/data/...`) at build time over client-side DOM hydration scripts.
 
-## Auditing markdown auto-fixers
+## Auditing markdown linters and auto-fixers
 
-Docs-site conventions trip general-purpose markdown linters in predictable ways, and an
-auto-fix can silently destroy structure:
+Docs-site conventions can trip general-purpose markdown linters on `.md` files:
 
-- A frontmatter `title:` can count as an implicit H1 so the fixer demotes every real heading
-  on the page (`MD025`-style).
-- Adjacent italic runs (`*"try this"*, *"or this"*`) can misparse so the fixer deletes
-  separator spaces (`MD037`-style).
-- Tab-content indentation gets rewrapped in stray fences (`MD046`).
+- A frontmatter `title:` renders as the page's H1 in Starlight — never repeat a top-level
+  `# Title` H1 in the body (Starlight renders `title` as `<h1>`), and configure `MD041` /
+  `MD025` per-file if the linter flags frontmatter-first docs pages.
+- Adjacent italic runs (`*"try this"*, *"or this"*`) can misparse under `MD037`-style rules
+  and delete separator spaces.
+- Make sure per-file ignore globs actually cover subdirectories (`docs/src/content/docs/**/*.md`
+  — add explicit per-subdirectory globs if a pinned linter version does not expand `**`).
 
-Suppress these per-file for the docs tree — and make sure globs actually cover
-**subdirectories** (`docs/*.md` silently misses `docs/section/*.md`; a pinned linter version
-may not support `**`, so add explicit per-subdirectory globs when in doubt). After any gate
-run whose markdown fixer modified docs files, diff those files before shipping — never assume
-an auto-fix was harmless.
+After any gate run whose markdown fixer modified docs files, diff those files before shipping
+— never assume an auto-fix was harmless.
 
 ## Splitting large references + fixed page anatomy
 
@@ -72,9 +73,8 @@ an auto-fix was harmless.
 subcommands, endpoints, config keys each with real detail — split into a landing page
 (overview, shared context, summary table linking out) plus one page per sub-item, rather than
 defaulting to `###`-per-item on a single page.** A persistent sidebar entry per item beats a
-shared on-page TOC, search hits land directly on the right page, and no page grows into a
-wall of text. Collapsible sections (`??? note` per item on one page) were tried and
-rejected: they hide the wall of text without removing it.
+shared on-page TOC, Pagefind search hits land directly on the right page, and no page grows
+into a wall of text. Collapsible `<details>` walls hide length without solving navigation.
 
 **Give every split-out page the same fixed anatomy** so short pages still read as complete:
 
@@ -86,8 +86,8 @@ rejected: they hide the wall of text without removing it.
 5. **Related** (2–4 links with a one-line why each; keep links **bidirectional** — if A cites
    B, sweep to see if B owes A a link back)
 
-Reserve at most one boxed admonition per page for *the* gotcha. Distill from the item's
-source of truth so each page is readable in under two minutes — never paste source wholesale.
+Reserve at most one aside per page for *the* gotcha. Distill from the item's source of truth
+so each page is readable in under two minutes — never paste source wholesale.
 
 **Don't lock into "minimal" as a permanent stance.** Re-ask "is this the best this can be?"
 as content accumulates — a structural tool that would be speculative at 3 pages may be the
