@@ -2,7 +2,7 @@
 
 **Status:** design approved (brainstorming), implemented
 **Date:** 2026-07-04
-**Tracking issue:** [#100](https://github.com/nivintw/nivintw-claude-skills/issues/100)
+**Tracking issue:** [#100](https://github.com/nivintw/nivintw-ai-plugins/issues/100)
 **Plugin:** `dev-kit` · skill `dry-dock-overhaul`
 
 ## 1. Summary

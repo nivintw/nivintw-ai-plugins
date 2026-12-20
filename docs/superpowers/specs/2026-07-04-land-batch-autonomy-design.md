@@ -2,7 +2,7 @@
 
 **Status:** design approved (brainstorming), implemented
 **Date:** 2026-07-04
-**Tracking issue:** [#104](https://github.com/nivintw/nivintw-claude-skills/issues/104)
+**Tracking issue:** [#104](https://github.com/nivintw/nivintw-ai-plugins/issues/104)
 **Plugin:** `dev-kit` · skill `ship` (+ its `land` command wrapper)
 
 ## 1. Summary

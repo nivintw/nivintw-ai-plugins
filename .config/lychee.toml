@@ -34,3 +34,11 @@ exclude = [
   # boundary after `pages.github.io` keeps a spoof host like `evil-pages.github.io.attacker.com` out.
   "^https?://[^/@]+\\.pages\\.github\\.io([:/]|$)",
 ]
+
+# Skip generated/vendored directories when running lychee locally after `mise run docs:install`
+# or `docs:build` (CI's link-check job checks out a clean tree, so this only matters locally).
+exclude_path = [
+  "(^|/)node_modules(/|$)",
+  "(^|/)\\.astro(/|$)",
+  "(^|/)dist(/|$)",
+]
