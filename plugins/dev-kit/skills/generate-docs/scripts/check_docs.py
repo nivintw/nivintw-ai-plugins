@@ -193,7 +193,7 @@ def normalize_slug(raw: str) -> str:
     return s
 
 
-def exists_case_sensitive(path: Path, root: Path) -> bool:
+def exists_case_sensitive(path: Path, root: Path, *, expect_dir: bool = False) -> bool:
     """Verify every path component below root exists with exact casing on disk."""
     try:
         rel = path.resolve().relative_to(root.resolve())
@@ -210,7 +210,7 @@ def exists_case_sensitive(path: Path, root: Path) -> bool:
         if part not in entries:
             return False
         cur = cur / part
-    return cur.exists()
+    return cur.is_dir() if expect_dir else cur.is_file()
 
 
 def parse_frontmatter(text: str) -> tuple[dict | None, str, str | None]:
@@ -239,19 +239,26 @@ def parse_frontmatter(text: str) -> tuple[dict | None, str, str | None]:
     return data, body, None
 
 
-def strip_fenced_and_imports(body: str) -> str:
+def strip_fenced_and_imports(body: str, *, is_mdx: bool = False) -> str:
     text = FENCED_CODE_RE.sub("", body)
-    text = MDX_IMPORT_EXPORT_RE.sub("", text)
+    if is_mdx:
+        text = MDX_IMPORT_EXPORT_RE.sub("", text)
     return text
 
 
 def clean_heading_text(raw: str) -> str:
-    # Strip markdown links [label](url) -> label, inline code ticks, emphasis, HTML tags.
+    # Strip markdown links [label](url) -> label and HTML tags, then strip emphasis markers
+    # outside inline code spans so underscores inside `my_var` are preserved.
     s = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", raw)
-    s = re.sub(r"`([^`]*)`", r"\1", s)
     s = re.sub(r"<[^>]+>", "", s)
-    s = re.sub(r"[*_~]", "", s)
-    return s.strip()
+    parts: list[str] = []
+    pos = 0
+    for m in re.finditer(r"`([^`]*)`", s):
+        parts.append(re.sub(r"[*_~]", "", s[pos : m.start()]))
+        parts.append(m.group(1))
+        pos = m.end()
+    parts.append(re.sub(r"[*_~]", "", s[pos:]))
+    return "".join(parts).strip()
 
 
 def github_slugify(heading: str) -> str:
@@ -261,9 +268,10 @@ def github_slugify(heading: str) -> str:
     return text.replace(" ", "-")
 
 
-def collect_anchors(body: str) -> set[str]:
-    cleaned = strip_fenced_and_imports(body)
-    anchors: set[str] = set()
+def collect_anchors(body: str, *, is_mdx: bool = False) -> set[str]:
+    cleaned = strip_fenced_and_imports(body, is_mdx=is_mdx)
+    # Starlight automatically renders id="_top" on every page's frontmatter H1.
+    anchors: set[str] = {"_top"}
     counts: dict[str, int] = {}
     for m in HEADING_RE.finditer(cleaned):
         base_slug = github_slugify(m.group(2))
@@ -282,8 +290,8 @@ def collect_anchors(body: str) -> set[str]:
     return anchors
 
 
-def extract_refs(body: str) -> list[str]:
-    cleaned = strip_fenced_and_imports(body)
+def extract_refs(body: str, *, is_mdx: bool = False) -> list[str]:
+    cleaned = strip_fenced_and_imports(body, is_mdx=is_mdx)
     # Remove inline code spans so illustrative `[link](...)` inside backticks is ignored.
     cleaned = INLINE_CODE_RE.sub("", cleaned)
     refs: list[str] = []
@@ -340,6 +348,7 @@ def resolve_relative_url_path(base_segments: list[str], rel_url: str) -> list[st
 
 
 def validate(repo_root: Path) -> tuple[int, list[str]]:
+    repo_root = repo_root.resolve()
     found = discover_starlight_root(repo_root)
     if found is None:
         return 2, [f"error: no astro.config.{{mjs,ts,js}} found under {repo_root} or {repo_root}/docs"]
@@ -381,7 +390,7 @@ def validate(repo_root: Path) -> tuple[int, list[str]]:
         slug_to_file[slug] = page
         file_to_slug_map[page] = slug
         file_to_body[page] = body
-        file_to_anchors[page] = collect_anchors(body)
+        file_to_anchors[page] = collect_anchors(body, is_mdx=page.suffix == ".mdx")
 
     # Pass 2: internal link, asset, base-path, and anchor checks
     for page in pages:
@@ -390,7 +399,7 @@ def validate(repo_root: Path) -> tuple[int, list[str]]:
         served_segments = [s for s in slug.split("/") if s]
         body = file_to_body[page]
 
-        for ref in extract_refs(body):
+        for ref in extract_refs(body, is_mdx=page.suffix == ".mdx"):
             lower = ref.lower()
             if any(lower.startswith(scheme) for scheme in DANGEROUS_SCHEMES):
                 violations.append(f"{rel_display}: disallowed URL scheme in '{ref}'")
@@ -435,10 +444,12 @@ def validate(repo_root: Path) -> tuple[int, list[str]]:
                     violations.append(f"{rel_display}: broken root-relative ref '{ref}'")
                     continue
             else:
-                # Relative path
+                # Relative path: trailing-slash refs and `.` / `..` segments are always
+                # served-URL directory/slug refs, never file/asset names.
                 basename = raw_path.rstrip("/").split("/")[-1]
-                has_md_ext = basename.endswith(CONTENT_EXTS)
-                has_asset_ext = "." in basename and not has_md_ext
+                is_dir_nav = raw_path.endswith("/") or basename in ("", ".", "..")
+                has_md_ext = not is_dir_nav and basename.endswith(CONTENT_EXTS)
+                has_asset_ext = not is_dir_nav and "." in basename and not has_md_ext
 
                 if has_md_ext:
                     candidate = (page.parent / raw_path).resolve()
@@ -491,10 +502,10 @@ def validate(repo_root: Path) -> tuple[int, list[str]]:
                 reachable.add(s)
 
         for link in sidebar_links:
-            trimmed = link.strip()
-            if base and (trimmed == base or trimmed.startswith(base + "/")):
-                trimmed = trimmed[len(base) :] or "/"
-            s = normalize_slug(trimmed)
+            # Starlight automatically prepends `base` to internal sidebar links, so strip
+            # only query/fragment and resolve directly against site slugs.
+            link_path = urlparse(link.strip()).path
+            s = normalize_slug(link_path)
             if s not in slug_to_file:
                 violations.append(
                     f"{config_path.relative_to(repo_root).as_posix()}: sidebar link '{link}' does not match any page"
@@ -503,8 +514,11 @@ def validate(repo_root: Path) -> tuple[int, list[str]]:
                 reachable.add(s)
 
         for directory in autogen_dirs:
+            if directory in ("", "."):
+                reachable.update(slug_to_file.keys())
+                continue
             dir_path = content_dir / directory
-            if not (dir_path.is_dir() and exists_case_sensitive(dir_path, content_dir)):
+            if not (dir_path.is_dir() and exists_case_sensitive(dir_path, content_dir, expect_dir=True)):
                 violations.append(
                     f"{config_path.relative_to(repo_root).as_posix()}: sidebar autogenerate directory '{directory}' does not exist"
                 )

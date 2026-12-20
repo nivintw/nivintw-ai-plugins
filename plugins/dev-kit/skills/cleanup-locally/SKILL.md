@@ -46,8 +46,11 @@ What it does, in order:
    your work safe in the stash (the tree may carry conflict markers to resolve). It never
    clobbers or silently drops anything. If the default branch isn't checked out anywhere, its
    ref is fast-forwarded only when that's a clean ancestor move.
-3. **Prune merged worktrees** under `.claude/worktrees/` (never the primary checkout, never
-   the current one): removed only when the branch is merged *and* the tree is clean.
+3. **Prune merged worktrees & orphaned ship state** under `.claude/worktrees/` (never the
+   primary checkout, never the current one): removed only when the branch is merged *and*
+   the tree is clean, clearing each removed worktree's external `ship-state.sh` directory
+   and pruning any orphaned ship state directories belonging to this repo whose worktree git
+   dir no longer exists on disk.
 4. **Prune merged branches**: a branch is deleted only when its commits are verified present
    in the default branch — a normal/rebase merge (ancestor) **or a squash merge** (the whole
    branch diff already applied, detected via `git commit-tree` + `git cherry`). Branches

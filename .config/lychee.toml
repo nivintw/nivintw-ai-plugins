@@ -22,8 +22,7 @@ exclude = [
   # lychee resolves them against the source tree and sees nonexistent paths. Built-site link
   # validity is verified by `scripts/check_docs.py` and `mise run docs:build`.
   "file://.*/docs/src/content/docs/",
-  # The published-site URL in README.md 404s until the batch Pages-source flip
-  # (nivintw/repo-management#88) points Pages at the MkDocs build. Remove once it lands.
+  # The published-site URL in README.md 404s until GitHub Pages deploys the Starlight build.
   "https://nivintw\\.github\\.io/nivintw-ai-plugins/dev-kit/",
   # Documentation universals — safe to exclude in any project's docs.
   # Loopback / local-dev hosts that never resolve in CI.

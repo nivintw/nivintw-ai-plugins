@@ -282,3 +282,45 @@ Exempt from sidebar.
   [[ "$output" == *"slug 'orphan') is missing from sidebar"* ]]
   [[ "$output" != *"404"* ]]
 }
+
+@test "treats ../ and ../../../ as served-URL links, catching missing parents, escapes, and broken anchors" {
+  write_config 'integrations: [starlight({ title: "Demo" })]'
+  write_page "index.md" '---
+title: Home
+---
+## Overview
+'
+  write_page "section/child.md" '---
+title: Child
+---
+- [Missing section index](../)
+- [Bad home anchor](../../#missing)
+- [Escape site root](../../../)
+- [Valid home anchor](../../#overview)
+'
+  run_check
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"broken relative page link '../'"* ]]
+  [[ "$output" == *"broken anchor '#missing' in '../../#missing'"* ]]
+  [[ "$output" == *"escapes site root: '../../../'"* ]]
+  [[ "$output" != *"../../#overview"* ]]
+}
+
+@test "resolves relative .md#anchor links cleanly when invoked with '.'" {
+  write_config 'integrations: [starlight({ title: "Demo" })]'
+  write_page "index.md" '---
+title: Home
+---
+See [Guide](./guide.md#my_var-setup) and [Top](#_top).
+'
+  cat >"$REPO/docs/src/content/docs/guide.md" <<'EOF'
+---
+title: Guide
+---
+## `my_var` setup
+EOF
+  cd "$REPO" || return 1
+  run uv run "$SCRIPT" .
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+}

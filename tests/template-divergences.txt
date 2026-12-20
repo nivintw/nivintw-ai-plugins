@@ -14,10 +14,5 @@
 # plugins/dev-kit/skills/template-reconcile/ for how the registry + a copier-render-based
 # synced-files test are meant to be scaffolded and enforced.
 #
-# There are currently NO registered divergences. The one this registry was created to track —
-# .github/workflows/docs.yml pinned to workflow_dispatch-only instead of the template's `push`
-# trigger — has been RESOLVED: repo-management#88 flipped this repo's Pages source to the
-# "GitHub Actions" build mode, so docs.yml re-adopted the template's `push` trigger and no
-# longer diverges (see the header comment in docs.yml). Add a line here the moment a real,
-# intentional divergence is introduced, with its reason and — if you've ported it upstream —
-# a "filed upstream: nivintw/copier-everything#N" note.
+# Registered divergences:
+.github/workflows/docs.yml    # Standalone Astro Starlight mise+Bun build/deploy workflow; filed upstream: nivintw/repo-management#316 & nivintw/copier-everything#256

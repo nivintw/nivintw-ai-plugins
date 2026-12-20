@@ -19,6 +19,8 @@
 
 ### castify (generated cast output from the example scripts) ###
 casts/
+!docs/public/casts/
+!docs/public/casts/**
 *.txt
 # ...but never the REUSE license texts — they're .txt and MUST be tracked.
 !LICENSES/*.txt
@@ -27,7 +29,7 @@ casts/
 !tests/template-divergences.txt
 !tests/template-owned-files.txt
 
-### Python (dev-kit's generate-docs build.py runs under uv) ###
+### Python (dev-kit's generate-docs check_docs.py runs under uv) ###
 __pycache__/
 *.py[cod]
 

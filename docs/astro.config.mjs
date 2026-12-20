@@ -1,5 +1,7 @@
-// SPDX-FileCopyrightText: © 2026 Tyler Nivin
-// SPDX-License-Identifier: MIT
+/*
+ * SPDX-FileCopyrightText: © 2026 Tyler Nivin
+ * SPDX-License-Identifier: MIT
+ */
 
 // @ts-check
 import { defineConfig } from "astro/config";

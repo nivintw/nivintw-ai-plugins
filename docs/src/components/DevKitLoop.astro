@@ -9,7 +9,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const href = (slug: string) => `${base}/dev-kit/${slug}/`;
 ---
 
-<div class="dk-loop not-content" role="img" aria-label="dev-kit iterative delivery loop">
+<figure class="dk-loop not-content" aria-label="dev-kit iterative delivery loop">
   <div class="dk-flow">
     <a class="dk-node" href={href("handle-task-tracking")}>handle-task-tracking</a>
     <div class="dk-edge">
@@ -64,7 +64,7 @@ const href = (slug: string) => `${base}/dev-kit/${slug}/`;
     </div>
     <div class="dk-loopnote">↺ then back to open-work for the next item</div>
   </div>
-</div>
+</figure>
 
 <style>
   .dk-loop {

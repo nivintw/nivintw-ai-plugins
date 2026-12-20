@@ -18,6 +18,9 @@ const VERSIONS: Record<Props["name"], string> = {
 
 const { name } = Astro.props;
 const version = VERSIONS[name];
+if (!version) {
+  throw new Error(`PluginVersion: unknown plugin "${name}"`);
+}
 ---
 
 <span class="plugin-version">v{version}</span>

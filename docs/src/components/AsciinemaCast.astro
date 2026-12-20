@@ -4,6 +4,7 @@
 
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
+import "asciinema-player/dist/bundle/asciinema-player.css";
 
 interface Props {
   cast: string;
@@ -22,19 +23,19 @@ const {
 } = Astro.props;
 
 const relCast = cast.replace(/^\//, "");
-const publicFile = resolve(process.cwd(), "public", relCast);
-if (!existsSync(publicFile)) {
-  throw new Error(`AsciinemaCast: missing public asset "${relCast}" (expected ${publicFile})`);
+const candidatePaths = [
+  resolve(process.cwd(), "public", relCast),
+  resolve(process.cwd(), "docs", "public", relCast),
+];
+if (!candidatePaths.some((p) => existsSync(p))) {
+  throw new Error(
+    `AsciinemaCast: missing public asset "${relCast}" (checked ${candidatePaths.join(", ")})`,
+  );
 }
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const castUrl = `${base}/${relCast}`;
 ---
-
-<link
-  rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/asciinema-player@3.10.0/dist/bundle/asciinema-player.css"
-/>
 
 <figure class="cast not-content">
   <div
@@ -48,32 +49,24 @@ const castUrl = `${base}/${relCast}`;
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
 
-<script
-  is:inline
-  src="https://cdn.jsdelivr.net/npm/asciinema-player@3.10.0/dist/bundle/asciinema-player.min.js"
-></script>
-<script is:inline>
-  (function mountCasts() {
-    function init() {
-      if (typeof window.AsciinemaPlayer === "undefined") return;
-      document.querySelectorAll(".cast__player[data-cast]").forEach((el) => {
-        if (el.dataset.mounted === "1") return;
-        el.dataset.mounted = "1";
-        window.AsciinemaPlayer.create(el.dataset.cast, el, {
-          cols: Number(el.dataset.cols) || 92,
-          rows: Number(el.dataset.rows) || 22,
-          fit: "width",
-          idleTimeLimit: 2,
-          theme: "asciinema",
-        });
+<script>
+  import * as AsciinemaPlayer from "asciinema-player";
+
+  function mountCasts() {
+    document.querySelectorAll<HTMLElement>(".cast__player[data-cast]").forEach((el) => {
+      if (el.dataset.mounted === "1") return;
+      el.dataset.mounted = "1";
+      AsciinemaPlayer.create(el.dataset.cast!, el, {
+        cols: Number(el.dataset.cols) || 92,
+        rows: Number(el.dataset.rows) || 22,
+        fit: "width",
+        idleTimeLimit: 2,
+        theme: "asciinema",
       });
-    }
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", init);
-    } else {
-      init();
-    }
-  })();
+    });
+  }
+
+  mountCasts();
 </script>
 
 <style>

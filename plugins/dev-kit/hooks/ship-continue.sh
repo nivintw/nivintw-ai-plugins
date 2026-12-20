@@ -78,7 +78,7 @@ fi
 
 # A Stop hook that can't confirm which repo the session is in must FAIL SAFE (allow),
 # never guess. If `.cwd` is empty/missing we do NOT fall back to the hook process's own
-# `$PWD`: that could resolve a foreign/unrelated repo and read the wrong `ship/state`,
+# `$PWD`: that could resolve a foreign/unrelated repo and read the wrong ship state,
 # blocking a stop that has nothing to do with a ship run. Only ever resolve the git dir
 # from an explicit payload `.cwd`.
 [ -n "$cwd" ] || allow
@@ -86,7 +86,7 @@ fi
 # Resolve the per-worktree continuity state via the shared `ship-state.sh` helper (keyed by
 # a hash of the canonical absolute git dir under `/tmp/dev-kit-ship-<uid>/`). Not a git
 # repo, missing helper, missing hash tool, or missing state file → fail open (allow).
-script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" 2>/dev/null && pwd -P)" || allow
 state_helper="$script_dir/../skills/ship/scripts/ship-state.sh"
 [ -r "$state_helper" ] || allow
 
@@ -105,10 +105,11 @@ phase-*) : ;; # active phase → fall through to block/continue
 esac
 
 state_dir="$(bash "$state_helper" dir --cwd "$cwd" 2>/dev/null || true)"
-state_file="${state_dir:+$state_dir/state}"
+state_hint="via ship-state.sh set-state done"
+[ -n "$state_dir" ] && state_hint="${state_hint}; state file: ${state_dir}/state"
 
 # An active phase is named: steer the agent back into the workflow.
-reason="A ship run is mid-flight (state: ${state}). A delegated sub-skill's return is a hand-back, NOT a stopping point — synthesize its output and continue to the next phase. If you are genuinely at a stopping point — plan sign-off, hand-off, or surfacing an unrecoverable blocker to the human — set the run's state to 'gate:plan-signoff' or 'done' (via ship-state.sh set-state done; state file: ${state_file}) and stop again. If no ship run is active, clear the stale state (ship-state.sh clear) and stop again."
+reason="A ship run is mid-flight (state: ${state}). A delegated sub-skill's return is a hand-back, NOT a stopping point — synthesize its output and continue to the next phase. If you are genuinely at a stopping point — plan sign-off, hand-off, or surfacing an unrecoverable blocker to the human — set the run's state to 'gate:plan-signoff' or 'done' (${state_hint}) and stop again. If no ship run is active, clear the stale state (ship-state.sh clear) and stop again."
 
 decision="block"
 [ "$format" = "agy" ] && decision="continue"
