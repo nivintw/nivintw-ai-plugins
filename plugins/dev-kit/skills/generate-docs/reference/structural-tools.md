@@ -59,6 +59,9 @@ Docs-site conventions can trip general-purpose markdown linters on `.md` files:
 - A frontmatter `title:` renders as the page's H1 in Starlight — never repeat a top-level
   `# Title` H1 in the body (Starlight renders `title` as `<h1>`), and configure `MD041` /
   `MD025` per-file if the linter flags frontmatter-first docs pages.
+- Starlight serves pages at directory URLs (`../ship/`), which do not exist as directories on
+  disk — suppress `MD057` per-file under `docs/src/content/docs/` and rely on `check_docs.py`
+  and `mise run docs:build` to validate internal links.
 - Adjacent italic runs (`*"try this"*, *"or this"*`) can misparse under `MD037`-style rules
   and delete separator spaces.
 - Make sure per-file ignore globs actually cover subdirectories (`docs/src/content/docs/**/*.md`

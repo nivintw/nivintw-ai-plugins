@@ -52,16 +52,16 @@ and calls the others, but each stands alone:
 |---------|--------------|
 | `/dev-kit:ship` | Idea → review-ready PR: plan in a worktree, implement with tiered subagent delegation, simplify, refresh docs, review, open the PR. Never auto-merges — unless asked to `land`. |
 | `/dev-kit:review-pr` | One review entry point — the full battery (code-review, security-review, pr-review-toolkit) plus a context-chosen adversarial pass, synthesized into one report. |
-| `/dev-kit:generate-docs` | Reconcile the whole docs set against the whole codebase every run, catching drift and omission, and author an MkDocs Material site (Markdown + nav) shaped to the repo. |
+| `/dev-kit:generate-docs` | Self-sufficient Astro Starlight + `mise` + Bun docs generator: scaffolds `docs/` when absent and reconciles the whole docs set against the whole codebase every run. |
 | `/dev-kit:handle-task-tracking` | A repeatable workflow for tracking work as GitHub issues — the durable ledger `ship` delegates to. |
 | `/dev-kit:open-work` | Read the open issues, call out any in-progress work to resume, then return a ranked "pick up next" shortlist with rationale — the select step between tracking and shipping. |
 | `/dev-kit:cleanup-locally` | Prune merged branches and worktrees and bring the default branch up to date, without clobbering local work. |
 
-Five more — `land` (a discoverable entry point to ship's merge verb),
-`doctor`, `pre-public-hardening`, `dry-dock-overhaul`, and `template-reconcile` —
-are occasional or standalone checks; see the
+Six more — `land` (a discoverable entry point to ship's merge verb),
+`fleet-ship` (cross-repo batch coordinator), `doctor`, `pre-public-hardening`,
+`dry-dock-overhaul`, and `template-reconcile` — are occasional or standalone checks; see the
 [full dev-kit docs](https://nivintw.github.io/nivintw-ai-plugins/dev-kit/) for
-all eleven.
+all twelve.
 
 ### `worktree-guard` *(Claude Code only)*
 
@@ -123,7 +123,7 @@ asciinema convert -f txt ./casts/fco.cast /dev/stdout   # verify
 ```
 
 See `plugins/castify/skills/record-terminal-casts/reference/embedding.md` to put
-the resulting `.cast` files on a web page (including this repo's own MkDocs site).
+the resulting `.cast` files on a web page (including this repo's own docs site).
 
 A few hooks shell out to **system tools** prek can't bootstrap — CI installs them for
 you, but install them locally too (most are in Homebrew): `hawkeye`, `taplo`.

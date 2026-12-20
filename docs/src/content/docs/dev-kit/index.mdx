@@ -1,0 +1,94 @@
+---
+title: dev-kit
+description: A human + AI teaming development workflow for Claude Code and Antigravity.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import PluginVersion from "../../../components/PluginVersion.astro";
+import DevKitLoop from "../../../components/DevKitLoop.astro";
+
+<PluginVersion name="dev-kit" /> · workflow · pull-request · code-review · security-review ·
+issues · worktrees ·
+[source ↗](https://github.com/nivintw/nivintw-ai-plugins/tree/main/plugins/dev-kit)
+
+A human + AI development workflow. Take a change from idea to a reviewed pull request —
+planned, isolated, implemented with tiered subagent delegation, simplified, documented, and
+reviewed. The human stays in control at the ends; the rigorous work happens in the middle.
+It never auto-merges — unless you explicitly tell it to `land` the PR.
+
+## The loop
+
+Twelve commands aren't twelve unrelated tools — they're one iterative-delivery loop, with
+`ship` as the single-repo orchestrator and `fleet-ship` coordinating batches that span
+multiple repos:
+
+<DevKitLoop />
+
+`/dev-kit:ship` is the orchestrator and calls the others directly; each also stands alone.
+`/dev-kit:land` is a discoverable entry point to ship's own merge verb, not a separate loop
+step, and `/dev-kit:fleet-ship` sits one layer above `ship` for dependency-ordered
+cross-repo batches. `/dev-kit:handle-task-tracking` appears twice for a reason: it opens
+the loop by capturing work as issues, and ship keeps delegating to it for the whole run —
+opening the tracking issue at plan time, flipping its status labels as phases pass, logging
+decisions. Three more sit deliberately outside this loop — `/dev-kit:dry-dock-overhaul`,
+`/dev-kit:pre-public-hardening`, and `/dev-kit:template-reconcile` — occasional checks you
+reach for on your own schedule, never called automatically.
+
+Track work as issues with `/dev-kit:handle-task-tracking`, pick what's next with
+`/dev-kit:open-work`, then `/dev-kit:ship` it — which reviews with `/dev-kit:review-pr`,
+refreshes docs with `/dev-kit:generate-docs`, and tidies up with `/dev-kit:cleanup-locally`.
+
+:::note[A Stop hook backstops this]
+dev-kit also ships a `Stop` hook (`ship-continue.sh`, wired for both Claude Code and
+Antigravity) that blocks a premature stop only while a ship run's per-worktree `state`
+(managed via `ship-state.sh` under `/tmp/dev-kit-ship-<uid>/`) names an active phase — e.g.
+right after a delegated sub-skill hands back mid-run — and default-allows everywhere else
+(human gates, async waits, or no ship run at all), so it can never trap a session or nag
+during a legitimate wait.
+:::
+
+## Commands
+
+Twelve commands — each gets its own page.
+
+| Command | One-liner |
+| --- | --- |
+| [`ship`](./ship/) | Idea → review-ready PR: plan, worktree, implement, simplify, docs, review, hand off (or `land`). |
+| [`land`](./land/) | Discoverable entry point to `ship`'s merge verb — drives an open PR to merged. |
+| [`fleet-ship`](./fleet-ship/) | Cross-repo layer above `ship` — coordinates dependency-ordered, review-deduplicated batches across repos. |
+| [`review-pr`](./review-pr/) | The single review entry point — full battery + adversarial pass, one prioritized report. |
+| [`generate-docs`](./generate-docs/) | Scaffolds and reconciles an Astro Starlight + `mise` + Bun docs site against the whole codebase. |
+| [`handle-task-tracking`](./handle-task-tracking/) | GitHub issues as the durable task ledger — capture, triage, decompose, close. |
+| [`open-work`](./open-work/) | Ranked "pick up next" list from the open issues, leading with in-flight work. |
+| [`cleanup-locally`](./cleanup-locally/) | Reconciles your local clone with the remote after PRs land and prunes orphaned ship state. |
+| [`doctor`](./doctor/) | Health check for installed plugins — version drift + a skill inventory. |
+| [`pre-public-hardening`](./pre-public-hardening/) | Full-history secrets/licensing readiness review before a repo goes public. |
+| [`dry-dock-overhaul`](./dry-dock-overhaul/) | The most expensive skill by design — an exhaustive, human-triggered whole-repo audit. |
+| [`template-reconcile`](./template-reconcile/) | For Copier-managed repos — verifies template infra survived an adopt/update. |
+
+## Install
+
+<Tabs syncKey="harness">
+  <TabItem label="Claude Code">
+    ```text
+    /plugin marketplace add nivintw/nivintw-ai-plugins
+    /plugin install dev-kit@nivintw-ai-plugins
+    ```
+  </TabItem>
+
+  <TabItem label="Antigravity">
+    Point `~/.gemini/config/plugins.json` at your local clone's `plugins/` directory
+    (excluding Claude-only `worktree-guard`):
+
+    ```json
+    {
+      "entries": [
+        {
+          "path": "/Users/<you>/workspace/nivintw-ai-plugins/plugins",
+          "exclude": ["worktree-guard"]
+        }
+      ]
+    }
+    ```
+  </TabItem>
+</Tabs>
