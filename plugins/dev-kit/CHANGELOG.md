@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.26.0](https://github.com/nivintw/nivintw-ai-plugins/compare/dev-kit-v0.25.0...dev-kit-v0.26.0) (2026-12-22)
+
+
+### Features
+
+* **dev-kit:** Move ship continuity state to external per-worktree CLI ([55e4ab7](https://github.com/nivintw/nivintw-ai-plugins/commit/55e4ab71bf9b8d731a5a4358abc9c2b5d5bacd8c)), closes [#224](https://github.com/nivintw/nivintw-ai-plugins/issues/224)
+* **dev-kit:** Rewrite generate-docs for Astro Starlight with mise and Bun ([0616d62](https://github.com/nivintw/nivintw-ai-plugins/commit/0616d62c211c956c5324c208fabe381eacebf0cb)), closes [#177](https://github.com/nivintw/nivintw-ai-plugins/issues/177)
+
+
+### Bug Fixes
+
+* Harden ship-state, check_docs, and Starlight docs from review ([8d03397](https://github.com/nivintw/nivintw-ai-plugins/commit/8d03397db1adbb2d12a17284e131c45d159c3e28))
+
 ## [0.25.0](https://github.com/nivintw/nivintw-ai-plugins/compare/dev-kit-v0.24.0...dev-kit-v0.25.0) (2026-12-07)
 
 
